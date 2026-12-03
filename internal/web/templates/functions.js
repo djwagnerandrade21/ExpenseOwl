@@ -12,7 +12,7 @@ const currencyBehaviors = {
     krw: {symbol: "₩", useComma: false, useDecimals: false, useSpace: false, right: false},
     inr: {symbol: "₹", useComma: false, useDecimals: true, useSpace: false, right: false},
     rub: {symbol: "₽", useComma: true, useDecimals: true, useSpace: false, right: false},
-    brl: {symbol: "R$", useComma: true, useDecimals: true, useSpace: false, right: false},
+    brl: {symbol: "R$", useComma: true, useDecimals: true, useSpace: true, right: false},
     zar: {symbol: "R", useComma: false, useDecimals: true, useSpace: true, right: true},
     aed: {symbol: "AED", useComma: false, useDecimals: true, useSpace: true, right: true},
     aud: {symbol: "A$", useComma: false, useDecimals: true, useSpace: false, right: false},
@@ -50,7 +50,7 @@ function formatCurrency(amount) {
         minimumFractionDigits: behavior.useDecimals ? 2 : 0,
         maximumFractionDigits: behavior.useDecimals ? 2 : 0,
     };
-    let formattedAmount = new Intl.NumberFormat(behavior.useComma ? "de-DE" : "en-US",options).format(absAmount);
+    let formattedAmount = new Intl.NumberFormat(behavior.useComma ? "pt-BR" : "en-US",options).format(absAmount);
     let result = behavior.right
         ? `${formattedAmount}${behavior.useSpace ? " " : ""}${behavior.symbol}`
         : `${behavior.symbol}${behavior.useSpace ? " " : ""}${formattedAmount}`;
@@ -62,11 +62,12 @@ function getUserTimeZone() {
 }
 
 function formatMonth(date) {
-    return date.toLocaleDateString('en-US', {
+    const texto = date.toLocaleDateString('pt-BR', {
         year: 'numeric',
         month: 'long',
         timeZone: getUserTimeZone()
     });
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 function getISODateWithLocalTime(dateInput) {
@@ -81,13 +82,12 @@ function getISODateWithLocalTime(dateInput) {
 
 function formatDateFromUTC(utcDateString) {
     const date = new Date(utcDateString);
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString('pt-BR', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
         hour: '2-digit',
-        minute: '2-digit',
-        timeZoneName: 'short'
+        minute: '2-digit'
     });
 }
 
