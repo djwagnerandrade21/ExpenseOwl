@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,7 +27,7 @@
             });
         }
     </script>
-    <title>ExpenseOwl Dashboard</title>
+    <title>Controle de Gastos</title>
     <script src="/chart.min.js"></script>
 </head>
 <body>
@@ -35,15 +35,15 @@
         <header>
             <div class="nav-bar">
                 <a href="/">
-                    <img src="/pwa/icon-192.png" alt="ExpenseOwl Logo" height="85" style="vertical-align: middle; margin-right: 20px;">
+                    <img src="/pwa/icon-192.png" alt="Logo" height="85" style="vertical-align: middle; margin-right: 20px;">
                 </a>
-                <a href="/" class="view-button active" data-tooltip="Dashboard">
+                <a href="/" class="view-button active" data-tooltip="Painel">
                     <i class="fa-solid fa-chart-pie"></i>
                 </a>
-                <a href="/table" class="view-button" data-tooltip="Table View">
+                <a href="/table" class="view-button" data-tooltip="Tabela">
                     <i class="fa-solid fa-table"></i>
                 </a>
-                <a href="/settings" class="view-button" data-tooltip="Settings">
+                <a href="/settings" class="view-button" data-tooltip="Configurações">
                     <i class="fa-solid fa-gear"></i>
                 </a>
             </div>
@@ -56,40 +56,40 @@
         </div>
 
         <div class="table-controls">
-            <button id="toggleExpenseFormBtn" class="nav-button"><i class="fa-solid fa-plus"></i> Add Expense</button>
+            <button id="toggleExpenseFormBtn" class="nav-button"><i class="fa-solid fa-plus"></i> Adicionar gasto</button>
         </div>
 
         <div id="addExpenseContainer" style="display: none;">
             <div class="form-container">
                 <form id="expenseForm" class="expense-form">
                     <div class="form-group">
-                        <label for="name">Name</label>
+                        <label for="name">Descrição</label>
                         <input type="text" id="name" value="-" required>
                     </div>
                     
                     <div class="form-group">
-                        <label for="category">Category</label>
+                        <label for="category">Categoria</label>
                         <select id="category" required>
-                            <option value="">categories</option>
+                            <option value="">categorias</option>
                         </select>
                     </div>
     
                     <div class="form-group">
-                        <label for="tags-input">Tags</label>
+                        <label for="tags-input">Etiquetas</label>
                         <div id="tags-input-container" class="tags-input-container">
                             <div id="selected-tags" class="selected-tags"></div>
-                            <input type="text" id="tags-input" placeholder="(optional)">
+                            <input type="text" id="tags-input" placeholder="(opcional)">
                         </div>
                         <div id="tags-dropdown" class="tags-dropdown"></div>
                     </div>
                     
                     <div class="form-group">
-                        <label for="amount">Amount</label>
+                        <label for="amount">Valor</label>
                         <input type="number" id="amount" step="0.01" min="0.01" max="9000000000000000" required>
                     </div>
                     
                     <div class="form-group">
-                        <label for="date">Date</label>
+                        <label for="date">Data</label>
                         <input type="date" id="date" required>
                         <script>
                             const today = new Date();
@@ -102,18 +102,18 @@
                     </div>
                     
                     <div class="form-group form-group-checkbox">
-                        <label for="reportGain">Report Gain</label>
+                        <label for="reportGain">É receita (entrada)</label>
                         <input type="checkbox" id="reportGain" class="styled-checkbox">
                     </div>
     
-                    <button type="submit" class="nav-button">Add Expense</button>
+                    <button type="submit" class="nav-button">Adicionar gasto</button>
                 </form>
                 <div id="formMessage" class="form-message"></div>
             </div>
         </div>
 
         <div class="chart-container">
-            <div id="noDataMessage" class="no-data" style="display: none; width: 100%;">No expenses recorded this month.</div>
+            <div id="noDataMessage" class="no-data" style="display: none; width: 100%;">Nenhum gasto registrado neste mês.</div>
             <div class="chart-box">
                 <canvas id="categoryPieChart"></canvas>
             </div>
@@ -123,15 +123,15 @@
 
         <div id="cashflow-section" class="cashflow-container">
             <div class="cashflow-item income">
-                <div class="cashflow-label">Income</div>
+                <div class="cashflow-label">Receitas</div>
                 <div class="cashflow-value" id="cashflow-income"></div>
             </div>
             <div class="cashflow-item expenses">
-                <div class="cashflow-label">Expenses</div>
+                <div class="cashflow-label">Gastos</div>
                 <div class="cashflow-value" id="cashflow-expenses"></div>
             </div>
             <div class="cashflow-item balance">
-                <div class="cashflow-label">Balance</div>
+                <div class="cashflow-label">Saldo</div>
                 <div class="cashflow-value" id="cashflow-balance"></div>
             </div>
         </div>
@@ -139,7 +139,7 @@
 
     <script src="/functions.js"></script>
     <script>
-        let currentCurrency = 'usd';
+        let currentCurrency = 'brl';
         let startDate = 1;
         let pieChart = null;
         let currentDate = new Date();
@@ -418,7 +418,7 @@
                 
                 if (value && ![...allTags].map(t => t.toLowerCase()).includes(value)) {
                     const newItem = document.createElement('div');
-                    newItem.textContent = `+ Create "${input.value.trim()}"`;
+                    newItem.textContent = `+ Criar "${input.value.trim()}"`;
                     newItem.className = 'new-tag';
                     newItem.onclick = () => addTag(input.value.trim());
                     dropdown.appendChild(newItem);
@@ -469,10 +469,10 @@
 
             if (isHidden) {
                 formContainer.style.display = 'block';
-                this.innerHTML = '<i class="fa-solid fa-times"></i> Close';
+                this.innerHTML = '<i class="fa-solid fa-times"></i> Fechar';
             } else {
                 formContainer.style.display = 'none';
-                this.innerHTML = '<i class="fa-solid fa-plus"></i> Add Expense';
+                this.innerHTML = '<i class="fa-solid fa-plus"></i> Adicionar gasto';
             }
         });
 
@@ -498,7 +498,7 @@
                 });
                 const messageDiv = document.getElementById('formMessage');
                 if (response.ok) {
-                    messageDiv.textContent = 'Expense added successfully!';
+                    messageDiv.textContent = 'Gasto adicionado!';
                     messageDiv.className = 'form-message success';
                     document.getElementById('expenseForm').reset();
                     document.getElementById('selected-tags').innerHTML = '';
@@ -511,7 +511,7 @@
                     document.getElementById('date').value = `${year}-${month}-${day}`;
                 } else {
                     const error = await response.json();
-                    messageDiv.textContent = `Error: ${error.error || 'Failed to add expense'}`;
+                    messageDiv.textContent = `Erro: ${error.error || 'Falha ao adicionar o gasto'}`;
                     messageDiv.className = 'form-message error';
                 }
                 setTimeout(() => {
@@ -521,7 +521,7 @@
             } catch (error) {
                 console.error('Error adding expense:', error);
                 const messageDiv = document.getElementById('formMessage');
-                messageDiv.textContent = 'Error: Failed to add expense';
+                messageDiv.textContent = 'Erro: falha ao adicionar o gasto';
                 messageDiv.className = 'form-message error';
             }
         });

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,65 +15,65 @@
             }
         })();
     </script>
-    <title>ExpenseOwl Settings</title>
+    <title>Controle de Gastos - Configurações</title>
 </head>
 <body>
     <div class="container">
         <header>
             <div class="nav-bar">
                 <a href="/">
-                    <img src="/pwa/icon-192.png" alt="ExpenseOwl Logo" height="85" style="vertical-align: middle; margin-right: 20px;">
+                    <img src="/pwa/icon-192.png" alt="Logo" height="85" style="vertical-align: middle; margin-right: 20px;">
                 </a>
-                <a href="/" class="view-button" data-tooltip="Dashboard">
+                <a href="/" class="view-button" data-tooltip="Painel">
                     <i class="fa-solid fa-chart-pie"></i>
                 </a>
-                <a href="/table" class="view-button" data-tooltip="Table View">
+                <a href="/table" class="view-button" data-tooltip="Tabela">
                     <i class="fa-solid fa-table"></i>
                 </a>
-                <a href="/settings" class="view-button active" data-tooltip="Settings">
+                <a href="/settings" class="view-button active" data-tooltip="Configurações">
                     <i class="fa-solid fa-gear"></i>
                 </a>
             </div>
         </header>
 
         <div class="info-field">
-            Version: <a href="https://github.com/tanq16/expenseowl/releases/latest" target="_blank" rel="noopener noreferrer">v4.0</a>
+            Versão: <a href="https://github.com/tanq16/expenseowl/releases/latest" target="_blank" rel="noopener noreferrer">v4.0</a>
             <span class="separator">|</span>
-            <a href="https://github.com/tanq16/expenseowl/blob/main/README.md" target="_blank" rel="noopener noreferrer">Documentation</a>
+            <a href="https://github.com/tanq16/expenseowl/blob/main/README.md" target="_blank" rel="noopener noreferrer">Documentação</a>
             <span class="separator">|</span>
             <a href="https://github.com/tanq16/expenseowl" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
 
         <div class="form-container">
-            <h2 align="center">Category Settings</h2>
+            <h2 align="center">Categorias</h2>
             <div id="categories-manager">
                 <div id="categories-list" class="categories-list">
                 </div>
                 <div class="category-input-container">
-                    <input type="text" id="newCategory" placeholder="Add new category">
-                    <button id="addCategory" class="nav-button">Add</button>
+                    <input type="text" id="newCategory" placeholder="Nova categoria">
+                    <button id="addCategory" class="nav-button">Adicionar</button>
                 </div>
-                <button id="saveCategories" class="nav-button">Save Categories</button>
+                <button id="saveCategories" class="nav-button">Salvar categorias</button>
                 <div id="categoriesMessage" class="form-message"></div>
             </div>
         </div>
 
         <div class="settings-container">
             <div class="form-container half-width">
-                <h2 align="center">Currency Settings</h2>
+                <h2 align="center">Moeda</h2>
                 <div class="currency-selector">
                     <select id="currencySelect">
                     </select>
-                    <button id="saveCurrency" class="nav-button">Save</button>
+                    <button id="saveCurrency" class="nav-button">Salvar</button>
                 </div>
                 <div id="currencyMessage" class="form-message"></div>
             </div>
             
             <div class="form-container half-width">
-                <h2 align="center">Start Date Settings</h2>
+                <h2 align="center">Dia de início do mês</h2>
                 <div class="start-date-manager">
                     <input type="number" id="startDate" min="1" max="31" placeholder="1">
-                    <button id="saveStartDate" class="nav-button">Save</button>
+                    <button id="saveStartDate" class="nav-button">Salvar</button>
                 </div>
                 <div id="startDateMessage" class="form-message"></div>
             </div>
@@ -81,76 +81,76 @@
 
         <div class="settings-container">
             <div class="form-container half-width">
-                <h2 align="center">Theme Settings</h2>
+                <h2 align="center">Tema</h2>
                 <div class="theme-selector">
                     <select id="themeSelect">
-                        <option value="system">System Default</option>
-                        <option value="light">Light</option>
-                        <option value="dark">Dark</option>
+                        <option value="system">Padrão do sistema</option>
+                        <option value="light">Claro</option>
+                        <option value="dark">Escuro</option>
                     </select>
                 </div>
                 <div id="themeMessage" class="form-message"></div>
             </div>
             <div class="form-container half-width">
-                <h2 align="center">Import/Export Data</h2>
+                <h2 align="center">Importar/Exportar dados</h2>
                 <div class="export-buttons">
                     <div class="export-options">
-                        <a href="/export/csv" id="csv-export-file" class="nav-button" download="expenses.csv">Export to CSV</a>
+                        <a href="/export/csv" id="csv-export-file" class="nav-button" download="expenses.csv">Exportar para CSV</a>
                     </div>
                     <div class="import-option">
-                        <label for="csv-import-file" class="nav-button">Import from CSV</label>
+                        <label for="csv-import-file" class="nav-button">Importar de CSV</label>
                         <input type="file" id="csv-import-file" accept=".csv" style="display: none;">
                     </div>
                     <div class="import-option">
-                        <label for="csv-import-file-old" class="nav-button">Import from ExpenseOwl v3.20-</label>
+                        <label for="csv-import-file-old" class="nav-button">Importar do ExpenseOwl v3.20 ou anterior</label>
                         <input type="file" id="csv-import-file-old" accept=".csv" style="display: none;">
                     </div>
                 </div>
                 <div id="importMessage" class="form-message"></div>
                 <div id="importSummary" class="import-summary" style="display: none;">
-                    <h3>Import Summary</h3>
-                    <p>Total Processed: <span id="summary-processed"></span></p>
-                    <p>Imported: <span id="summary-imported"></span></p>
-                    <p>Skipped: <span id="summary-skipped"></span></p>
-                    <p>New Categories: <span id="summary-new-categories"></span></p>
+                    <h3>Resumo da importação</h3>
+                    <p>Total processado: <span id="summary-processed"></span></p>
+                    <p>Importados: <span id="summary-imported"></span></p>
+                    <p>Ignorados: <span id="summary-skipped"></span></p>
+                    <p>Novas categorias: <span id="summary-new-categories"></span></p>
                 </div>
             </div>
         </div>
         
         <div class="form-container">
-            <h2 align="center">Recurring Transactions</h2>
+            <h2 align="center">Lançamentos recorrentes</h2>
             <form id="recurringExpenseForm" class="expense-form recurring-expense-form">
                 <div class="form-group">
-                    <label for="recurringName">Name</label>
+                    <label for="recurringName">Descrição</label>
                     <input type="text" id="recurringName" required>
                 </div>
                 <div class="form-group">
-                    <label for="recurringAmount">Amount</label>
+                    <label for="recurringAmount">Valor</label>
                     <input type="number" id="recurringAmount" step="0.01" min="0.01" max="9000000000000000" required>
                 </div>
                 <div class="form-group">
-                    <label for="recurringCategory">Category</label>
+                    <label for="recurringCategory">Categoria</label>
                     <select id="recurringCategory" required></select>
                 </div>
                 <div class="form-group">
-                    <label for="tags-input">Tags</label>
+                    <label for="tags-input">Etiquetas</label>
                     <div class="tags-input-container">
                         <div id="selected-tags" class="selected-tags"></div>
-                        <input type="text" id="tags-input" placeholder="(optional)">
+                        <input type="text" id="tags-input" placeholder="(opcional)">
                     </div>
                     <div id="tags-dropdown" class="tags-dropdown"></div>
                 </div>
                 <div class="form-group">
-                    <label for="recurringInterval">Interval</label>
+                    <label for="recurringInterval">Frequência</label>
                     <select id="recurringInterval" required>
-                        <option value="daily">Daily</option>
-                        <option value="weekly">Weekly</option>
-                        <option value="monthly">Monthly</option>
-                        <option value="yearly">Yearly</option>
+                        <option value="daily">Diário</option>
+                        <option value="weekly">Semanal</option>
+                        <option value="monthly">Mensal</option>
+                        <option value="yearly">Anual</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="recurringStartDate">Start Date</label>
+                    <label for="recurringStartDate">Data de início</label>
                     <input type="date" id="recurringStartDate" required>
                     <script>
                         const today = new Date();
@@ -162,17 +162,17 @@
                     </script>
                 </div>
                 <div class="form-group">
-                    <label for="recurringOccurrences">Occurrences</label>
+                    <label for="recurringOccurrences">Ocorrências</label>
                     <input type="number" id="recurringOccurrences" min="2" value="2" required>
                 </div>
                 <div class="form-group form-group-checkbox">
-                    <label for="recurringReportGain">Report Gain</label>
+                    <label for="recurringReportGain">É receita (entrada)</label>
                     <input type="checkbox" id="recurringReportGain" class="styled-checkbox">
                 </div>
-                <button type="submit" class="nav-button">Add Recurring Transaction</button>
+                <button type="submit" class="nav-button">Adicionar lançamento recorrente</button>
             </form>
             <div id="recurringExpenseMessage" class="form-message"></div>
-            <h3 align="center" style="margin-top: 2rem;">Existing Recurring Transactions</h3>
+            <h3 align="center" style="margin-top: 2rem;">Lançamentos recorrentes cadastrados</h3>
             <div id="recurring-expenses-list">
             </div>
         </div>
@@ -180,66 +180,66 @@
 
     <div id="deleteRecurringModal" class="modal">
         <div class="modal-content">
-            <h3>Delete Recurring Expense</h3>
-            <p>Do you want to delete all instances of this expense, or only future ones?</p>
+            <h3>Excluir lançamento recorrente</h3>
+            <p>Deseja excluir todas as ocorrências deste lançamento ou só as futuras?</p>
             <div class="modal-buttons">
-                <button class="modal-button" onclick="closeRecurringDeleteModal()">Cancel</button>
-                <button class="modal-button" onclick="confirmRecurringDelete(false)">Delete Future</button>
-                <button class="modal-button confirm" onclick="confirmRecurringDelete(true)">Delete All</button>
+                <button class="modal-button" onclick="closeRecurringDeleteModal()">Cancelar</button>
+                <button class="modal-button" onclick="confirmRecurringDelete(false)">Excluir futuras</button>
+                <button class="modal-button confirm" onclick="confirmRecurringDelete(true)">Excluir todas</button>
             </div>
         </div>
     </div>
 
     <div id="editRecurringModal" class="modal">
         <div class="modal-content">
-            <h3>Edit Recurring Expense</h3>
+            <h3>Editar lançamento recorrente</h3>
             <form id="editRecurringExpenseForm" class="expense-form recurring-expense-form">
                  <div class="form-group">
-                    <label for="editRecurringName">Name</label>
+                    <label for="editRecurringName">Descrição</label>
                     <input type="text" id="editRecurringName" required>
                 </div>
                 <div class="form-group">
-                    <label for="editRecurringAmount">Amount</label>
+                    <label for="editRecurringAmount">Valor</label>
                     <input type="number" id="editRecurringAmount" step="0.01" min="0" required>
                 </div>
                 <div class="form-group">
-                    <label for="editRecurringCategory">Category</label>
+                    <label for="editRecurringCategory">Categoria</label>
                     <select id="editRecurringCategory" required></select>
                 </div>
                 <div class="form-group">
-                    <label for="edit-tags-input">Tags</label>
+                    <label for="edit-tags-input">Etiquetas</label>
                     <div class="tags-input-container">
                         <div id="edit-selected-tags" class="selected-tags"></div>
-                        <input type="text" id="edit-tags-input" placeholder="(optional)">
+                        <input type="text" id="edit-tags-input" placeholder="(opcional)">
                     </div>
                     <div id="edit-tags-dropdown" class="tags-dropdown"></div>
                 </div>
                 <div class="form-group">
-                    <label for="editRecurringInterval">Interval</label>
+                    <label for="editRecurringInterval">Frequência</label>
                     <select id="editRecurringInterval" required>
-                        <option value="daily">Daily</option>
-                        <option value="weekly">Weekly</option>
-                        <option value="monthly">Monthly</option>
-                        <option value="yearly">Yearly</option>
+                        <option value="daily">Diário</option>
+                        <option value="weekly">Semanal</option>
+                        <option value="monthly">Mensal</option>
+                        <option value="yearly">Anual</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="editRecurringStartDate">Start Date</label>
+                    <label for="editRecurringStartDate">Data de início</label>
                     <input type="date" id="editRecurringStartDate" required>
                 </div>
                 <div class="form-group">
-                    <label for="editRecurringOccurrences">Occurrences (0 for indefinite)</label>
+                    <label for="editRecurringOccurrences">Ocorrências (0 para sem fim)</label>
                     <input type="number" id="editRecurringOccurrences" min="0" value="0" required>
                 </div>
                 <div class="form-group form-group-checkbox">
-                    <label for="editRecurringReportGain">Report Gain</label>
+                    <label for="editRecurringReportGain">É receita (entrada)</label>
                     <input type="checkbox" id="editRecurringReportGain" class="styled-checkbox">
                 </div>
             </form>
             <div class="modal-buttons">
-                <button class="modal-button" onclick="closeRecurringEditModal()">Cancel</button>
-                <button class="modal-button" onclick="confirmRecurringUpdate(false)">Update Future</button>
-                <button class="modal-button confirm" onclick="confirmRecurringUpdate(true)">Update All</button>
+                <button class="modal-button" onclick="closeRecurringEditModal()">Cancelar</button>
+                <button class="modal-button" onclick="confirmRecurringUpdate(false)">Atualizar futuras</button>
+                <button class="modal-button confirm" onclick="confirmRecurringUpdate(true)">Atualizar todas</button>
             </div>
         </div>
     </div>
@@ -250,7 +250,7 @@
         let allTags = new Set();
         let addFormSelectedTags = new Set();
         let editFormSelectedTags = new Set();
-        let currentCurrency = "usd";
+        let currentCurrency = "brl";
         let currentStartDate = 1;
         let draggedItem = null;
         let recurringExpenses = [];
@@ -358,9 +358,9 @@
                 renderCategories();
                 input.value = '';
             } else if (categories.includes(category)) {
-                showMessage('categoriesMessage', 'Category already exists', false);
+                showMessage('categoriesMessage', 'Essa categoria já existe', false);
             } else if (!category) {
-                showMessage('categoriesMessage', 'Category name cannot be empty.', false);
+                showMessage('categoriesMessage', 'O nome da categoria não pode ficar vazio.', false);
             }
         }
 
@@ -371,7 +371,7 @@
 
         async function saveCategories() {
             if (categories.length === 0) {
-                showMessage('categoriesMessage', 'At least one category is required', false);
+                showMessage('categoriesMessage', 'É preciso ter pelo menos uma categoria', false);
                 return;
             }
             try {
@@ -381,14 +381,14 @@
                     body: JSON.stringify(categories)
                 });   
                 if (response.ok) {
-                    showMessage('categoriesMessage', 'Categories saved successfully', true);
+                    showMessage('categoriesMessage', 'Categorias salvas', true);
                 } else {
                     const error = await response.json();
-                    showMessage('categoriesMessage', `Failed to save categories: ${error.error}`, false);
+                    showMessage('categoriesMessage', `Falha ao salvar as categorias: ${error.error}`, false);
                 }
             } catch (error) {
                 console.error('Error saving categories:', error);
-                showMessage('categoriesMessage', 'Error saving categories', false);
+                showMessage('categoriesMessage', 'Erro ao salvar as categorias', false);
             }
         }
         
@@ -449,7 +449,7 @@
 
                 if (value && ![...allTags].map(t => t.toLowerCase()).includes(value)) {
                     const newItem = document.createElement('div');
-                    newItem.textContent = `+ Create "${input.value.trim()}"`;
+                    newItem.textContent = `+ Criar "${input.value.trim()}"`;
                     newItem.className = 'new-tag';
                     newItem.onclick = () => addTag(input.value.trim());
                     dropdown.appendChild(newItem);
@@ -499,14 +499,14 @@
                     body: JSON.stringify(currencyCode)
                 });
                 if (response.ok) {
-                    showMessage('currencyMessage', 'Currency saved successfully', true);
+                    showMessage('currencyMessage', 'Moeda salva', true);
                     currentCurrency = currencyCode;
                 } else {
-                    showMessage('currencyMessage', 'Failed to save currency', false);
+                    showMessage('currencyMessage', 'Falha ao salvar a moeda', false);
                 }
             } catch (error) {
                 console.error('Error saving currency:', error);
-                showMessage('currencyMessage', 'Error saving currency', false);
+                showMessage('currencyMessage', 'Erro ao salvar a moeda', false);
             }
         }
 
@@ -522,10 +522,10 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(parseInt(startDateValue, 10))
                 });
-                showMessage('startDateMessage', response.ok ? 'Start date saved successfully' : 'Failed to save start date', response.ok);
+                showMessage('startDateMessage', response.ok ? 'Dia de início salvo' : 'Falha ao salvar o dia de início', response.ok);
             } catch (error) {
                 console.error('Error saving start date:', error);
-                showMessage('startDateMessage', 'Error saving start date', false);
+                showMessage('startDateMessage', 'Erro ao salvar o dia de início', false);
             }
         }
         
@@ -537,19 +537,19 @@
                 renderRecurringExpenses(recurringExpenses);
             } catch (error) {
                 console.error('Error fetching recurring expenses:', error);
-                document.getElementById('recurring-expenses-list').innerHTML = '<p>Error loading recurring expenses.</p>';
+                document.getElementById('recurring-expenses-list').innerHTML = '<p>Erro ao carregar os lançamentos recorrentes.</p>';
             }
         }
 
         function findNextOccurrence(r) {
             let nextDate = new Date(r.startDate);
             const today = new Date();
-            if (nextDate >= today) return nextDate.toLocaleDateString();
+            if (nextDate >= today) return nextDate.toLocaleDateString('pt-BR');
             if (r.occurrences > 0) {
                 let occurrencesCount = 0;
                 while (nextDate < today) {
                     occurrencesCount++;
-                    if (occurrencesCount >= r.occurrences) return 'Finished';
+                    if (occurrencesCount >= r.occurrences) return 'Encerrado';
                     switch(r.interval) {
                         case 'daily': nextDate.setDate(nextDate.getDate() + 1); break;
                         case 'weekly': nextDate.setDate(nextDate.getDate() + 7); break;
@@ -557,7 +557,7 @@
                         case 'yearly': nextDate.setFullYear(nextDate.getFullYear() + 1); break;
                     }
                 }
-                return nextDate.toLocaleDateString();
+                return nextDate.toLocaleDateString('pt-BR');
             } else { // Indefinite
                  while (nextDate < today) {
                     switch(r.interval) {
@@ -567,26 +567,26 @@
                         case 'yearly': nextDate.setFullYear(nextDate.getFullYear() + 1); break;
                     }
                 }
-                return nextDate.toLocaleDateString();
+                return nextDate.toLocaleDateString('pt-BR');
             }
         }
 
         function renderRecurringExpenses(recurring) {
             const list = document.getElementById('recurring-expenses-list');
             if (!recurring || recurring.length === 0) {
-                list.innerHTML = '<p>No recurring expenses found.</p>';
+                list.innerHTML = '<p>Nenhum lançamento recorrente cadastrado.</p>';
                 return;
             }
             list.innerHTML = `
                 <table class="expense-table">
-                    <thead><tr><th>Name</th><th>Amount</th><th>Category</th><th>Interval</th><th>Next Occurrence</th><th></th></tr></thead>
+                    <thead><tr><th>Descrição</th><th>Valor</th><th>Categoria</th><th>Frequência</th><th>Próxima ocorrência</th><th></th></tr></thead>
                     <tbody>
                         ${recurring.map(r => `
                             <tr>
                                 <td>${r.name}</td>
                                 <td>${formatCurrency(r.amount)}</td>
                                 <td>${r.category}</td>
-                                <td>${r.interval.charAt(0).toUpperCase() + r.interval.slice(1)}</td>
+                                <td>${({daily:'Diário',weekly:'Semanal',monthly:'Mensal',yearly:'Anual'})[r.interval] || r.interval}</td>
                                 <td>${findNextOccurrence(r)}</td>
                                 <td>
                                     <button class="edit-button" onclick="showRecurringEditModal('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button>
@@ -612,12 +612,12 @@
             if (!recurringExpenseToDelete) return;
             try {
                 const response = await fetch(`/recurring-expense/delete?id=${recurringExpenseToDelete}&removeAll=${removeAll}`, { method: 'DELETE' });
-                if (!response.ok) throw new Error('Failed to delete recurring expense');
-                showMessage('recurringExpenseMessage', 'Recurring expense deleted successfully', true);
+                if (!response.ok) throw new Error('Falha ao excluir o lançamento recorrente');
+                showMessage('recurringExpenseMessage', 'Lançamento recorrente excluído', true);
                 fetchAndRenderRecurringExpenses();
             } catch (error) {
                 console.error('Error deleting recurring expense:', error);
-                showMessage('recurringExpenseMessage', 'Failed to delete recurring expense', false);
+                showMessage('recurringExpenseMessage', 'Falha ao excluir o lançamento recorrente', false);
             } finally {
                 closeRecurringDeleteModal();
             }
@@ -667,12 +667,12 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(updatedData)
                 });
-                if (!response.ok) throw new Error('Failed to update recurring expense');
-                showMessage('recurringExpenseMessage', 'Recurring expense updated successfully', true);
+                if (!response.ok) throw new Error('Falha ao atualizar o lançamento recorrente');
+                showMessage('recurringExpenseMessage', 'Lançamento recorrente atualizado', true);
                 fetchAndRenderRecurringExpenses();
             } catch(error) {
                 console.error('Error updating recurring expense:', error);
-                showMessage('recurringExpenseMessage', 'Failed to update recurring expense', false);
+                showMessage('recurringExpenseMessage', 'Falha ao atualizar o lançamento recorrente', false);
             } finally {
                 closeRecurringEditModal();
             }
@@ -687,7 +687,7 @@
             const messageDiv = document.getElementById('importMessage');
             const summaryDiv = document.getElementById('importSummary');
 
-            messageDiv.textContent = 'Importing... this may take a while for large files.';
+            messageDiv.textContent = 'Importando... arquivos grandes podem demorar.';
             messageDiv.className = 'form-message';
             summaryDiv.style.display = 'none';
 
@@ -700,22 +700,22 @@
                 const result = await response.json();
 
                 if (response.ok) {
-                    messageDiv.textContent = 'Import completed!';
+                    messageDiv.textContent = 'Importação concluída!';
                     messageDiv.className = 'form-message success';
                     summaryDiv.style.display = 'block';
                     document.getElementById('summary-processed').textContent = result.total_processed;
                     document.getElementById('summary-imported').textContent = result.imported;
                     document.getElementById('summary-skipped').textContent = result.skipped;
-                    document.getElementById('summary-new-categories').textContent = (result.new_categories || []).join(', ') || 'None';
+                    document.getElementById('summary-new-categories').textContent = (result.new_categories || []).join(', ') || 'Nenhuma';
                     
                     await initialize();
                 } else {
-                    messageDiv.textContent = `Error: ${result.error || 'Failed to import CSV'}`;
+                    messageDiv.textContent = `Erro: ${result.error || 'Falha ao importar o CSV'}`;
                     messageDiv.className = 'form-message error';
                 }
             } catch (error) {
                 console.error('Error importing CSV:', error);
-                messageDiv.textContent = 'Error: An unexpected error occurred during import.';
+                messageDiv.textContent = 'Erro inesperado durante a importação.';
                 messageDiv.className = 'form-message error';
             } finally {
                 event.target.value = '';
@@ -731,7 +731,7 @@
             const messageDiv = document.getElementById('importMessage');
             const summaryDiv = document.getElementById('importSummary');
 
-            messageDiv.textContent = 'Importing... this may take a while for large files.';
+            messageDiv.textContent = 'Importando... arquivos grandes podem demorar.';
             messageDiv.className = 'form-message';
             summaryDiv.style.display = 'none';
 
@@ -744,22 +744,22 @@
                 const result = await response.json();
 
                 if (response.ok) {
-                    messageDiv.textContent = 'Import completed!';
+                    messageDiv.textContent = 'Importação concluída!';
                     messageDiv.className = 'form-message success';
                     summaryDiv.style.display = 'block';
                     document.getElementById('summary-processed').textContent = result.total_processed;
                     document.getElementById('summary-imported').textContent = result.imported;
                     document.getElementById('summary-skipped').textContent = result.skipped;
-                    document.getElementById('summary-new-categories').textContent = (result.new_categories || []).join(', ') || 'None';
+                    document.getElementById('summary-new-categories').textContent = (result.new_categories || []).join(', ') || 'Nenhuma';
                     
                     await initialize();
                 } else {
-                    messageDiv.textContent = `Error: ${result.error || 'Failed to import CSV'}`;
+                    messageDiv.textContent = `Erro: ${result.error || 'Falha ao importar o CSV'}`;
                     messageDiv.className = 'form-message error';
                 }
             } catch (error) {
                 console.error('Error importing CSV:', error);
-                messageDiv.textContent = 'Error: An unexpected error occurred during import.';
+                messageDiv.textContent = 'Erro inesperado durante a importação.';
                 messageDiv.className = 'form-message error';
             } finally {
                 event.target.value = '';
@@ -804,7 +804,7 @@
 
             } catch (error) {
                 console.error('Failed to initialize settings:', error);
-                showMessage('categoriesMessage', 'Failed to load settings', false);
+                showMessage('categoriesMessage', 'Falha ao carregar as configurações', false);
             }
         }
         
@@ -825,7 +825,7 @@
             const selectedTheme = e.target.value;
             localStorage.setItem('theme', selectedTheme);
             applyTheme(selectedTheme);
-            showMessage('themeMessage', 'Theme updated successfully.', true);
+            showMessage('themeMessage', 'Tema atualizado.', true);
         });
 
         // --- Event Listeners ---
@@ -860,18 +860,18 @@
                     body: JSON.stringify(formData)
                 });
                 if (response.ok) {
-                    showMessage('recurringExpenseMessage', 'Recurring expense added successfully!', true);
+                    showMessage('recurringExpenseMessage', 'Lançamento recorrente adicionado!', true);
                     document.getElementById('recurringExpenseForm').reset();
                     document.getElementById('selected-tags').innerHTML = '';
                     addFormSelectedTags.clear();
                     fetchAndRenderRecurringExpenses();
                 } else {
                     const error = await response.json();
-                    showMessage('recurringExpenseMessage', `Error: ${error.error || 'Failed to add recurring expense'}`, false);
+                    showMessage('recurringExpenseMessage', `Erro: ${error.error || 'Falha ao adicionar o lançamento recorrente'}`, false);
                 }
             } catch (error) {
                 console.error('Error adding recurring expense:', error);
-                showMessage('recurringExpenseMessage', 'Error: Failed to add recurring expense', false);
+                showMessage('recurringExpenseMessage', 'Erro: falha ao adicionar o lançamento recorrente', false);
             }
         });
 

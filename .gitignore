@@ -2,3 +2,7 @@ data
 main
 .DS_Store
 .vscode
+
+# bot de Telegram
+bot.env
+*.exe

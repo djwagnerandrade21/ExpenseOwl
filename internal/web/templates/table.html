@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,22 +15,22 @@
             }
         })();
     </script>
-    <title>ExpenseOwl Table</title>
+    <title>Controle de Gastos - Tabela</title>
 </head>
 <body>
     <div class="container">
         <header>
             <div class="nav-bar">
                 <a href="/">
-                    <img src="/pwa/icon-192.png" alt="ExpenseOwl Logo" height="85" style="vertical-align: middle; margin-right: 20px;">
+                    <img src="/pwa/icon-192.png" alt="Logo" height="85" style="vertical-align: middle; margin-right: 20px;">
                 </a>
-                <a href="/" class="view-button" data-tooltip="Dashboard">
+                <a href="/" class="view-button" data-tooltip="Painel">
                     <i class="fa-solid fa-chart-pie"></i>
                 </a>
-                <a href="/table" class="view-button active" data-tooltip="Table View">
+                <a href="/table" class="view-button active" data-tooltip="Tabela">
                     <i class="fa-solid fa-table"></i>
                 </a>
-                <a href="/settings" class="view-button" data-tooltip="Settings">
+                <a href="/settings" class="view-button" data-tooltip="Configurações">
                     <i class="fa-solid fa-gear"></i>
                 </a>
             </div>
@@ -44,40 +44,40 @@
         
         <div class="table-controls">
             <label for="showAllToggle">
-                <input type="checkbox" id="showAllToggle" class="styled-checkbox"> Show All Transactions
+                <input type="checkbox" id="showAllToggle" class="styled-checkbox"> Mostrar todos os lançamentos
             </label>
         </div>
 
         <div class="form-container">
             <form id="expenseForm" class="expense-form">
                 <div class="form-group">
-                    <label for="name">Name</label>
+                    <label for="name">Descrição</label>
                     <input type="text" id="name" value="-" required>
                 </div>
                 
                 <div class="form-group">
-                    <label for="category">Category</label>
+                    <label for="category">Categoria</label>
                     <select id="category" required>
-                        <option value="">categories</option>
+                        <option value="">categorias</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label for="tags-input">Tags</label>
+                    <label for="tags-input">Etiquetas</label>
                     <div id="tags-input-container" class="tags-input-container">
                         <div id="selected-tags" class="selected-tags"></div>
-                        <input type="text" id="tags-input" placeholder="(optional)">
+                        <input type="text" id="tags-input" placeholder="(opcional)">
                     </div>
                     <div id="tags-dropdown" class="tags-dropdown"></div>
                 </div>
                 
                 <div class="form-group">
-                    <label for="amount">Amount</label>
+                    <label for="amount">Valor</label>
                     <input type="number" id="amount" step="0.01" min="0.01" max="9000000000000000" required>
                 </div>
                 
                 <div class="form-group">
-                    <label for="date">Date</label>
+                    <label for="date">Data</label>
                     <input type="date" id="date" required>
                     <script>
                         const today = new Date();
@@ -90,11 +90,11 @@
                 </div>
                 
                 <div class="form-group form-group-checkbox">
-                    <label for="reportGain">Report Gain</label>
+                    <label for="reportGain">É receita (entrada)</label>
                     <input type="checkbox" id="reportGain" class="styled-checkbox">
                 </div>
 
-                <button type="submit" class="nav-button">Add Expense</button>
+                <button type="submit" class="nav-button">Adicionar gasto</button>
             </form>
             <div id="formMessage" class="form-message"></div>
         </div>
@@ -105,18 +105,18 @@
 
     <div id="deleteModal" class="modal">
         <div class="modal-content">
-            <h3>Delete Expense</h3>
-            <p>Are you sure you want to delete this expense? (cannot be undone)</p>
+            <h3>Excluir gasto</h3>
+            <p>Tem certeza que deseja excluir este gasto? (não dá para desfazer)</p>
             <div class="modal-buttons">
-                <button class="modal-button" onclick="closeDeleteModal()">Cancel</button>
-                <button class="modal-button confirm" onclick="confirmDelete()">Delete</button>
+                <button class="modal-button" onclick="closeDeleteModal()">Cancelar</button>
+                <button class="modal-button confirm" onclick="confirmDelete()">Excluir</button>
             </div>
         </div>
     </div>
 
     <script src="/functions.js"></script>
     <script>
-        let currentCurrency = 'usd';
+        let currentCurrency = 'brl';
         let currentDate = new Date();
         let allExpenses = [];
         let expensesForTable = [];
@@ -127,8 +127,8 @@
         function createTable(expenses) {
             if (!expenses || expenses.length === 0) {
                 const message = document.getElementById('showAllToggle').checked ? 
-                                'No transactions found' : 
-                                'No expenses recorded for this month';
+                                'Nenhum lançamento encontrado' : 
+                                'Nenhum gasto registrado neste mês';
                 return `<div class="no-data">${message}</div>`;
             }
             const hasTags = expenses.some(exp => exp.tags && exp.tags.length > 0);
@@ -136,11 +136,11 @@
                 <table class="expense-table">
                     <thead>
                         <tr>
-                            <th>Name</th>
-                            <th>Category</th>
-                            ${hasTags ? '<th class="tags-column">Tags</th>' : ''}
-                            <th>Amount</th>
-                            <th class="date-header">Date</th>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            ${hasTags ? '<th class="tags-column">Etiquetas</th>' : ''}
+                            <th>Valor</th>
+                            <th class="date-header">Data</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -224,7 +224,7 @@
             const form = document.getElementById('expenseForm');
             form.dataset.editId = id;
             const submitButton = form.querySelector('button[type="submit"]');
-            submitButton.textContent = 'Update Expense';
+            submitButton.textContent = 'Atualizar gasto';
             
             form.scrollIntoView({ behavior: 'smooth' });
         }
@@ -266,7 +266,7 @@
                 
                 if(value && ![...allTags].map(t => t.toLowerCase()).includes(value)) {
                     const newItem = document.createElement('div');
-                    newItem.textContent = `+ Create "${input.value.trim()}"`;
+                    newItem.textContent = `+ Criar "${input.value.trim()}"`;
                     newItem.className = 'new-tag';
                     newItem.onclick = () => addTag(input.value.trim());
                     dropdown.appendChild(newItem);
@@ -332,7 +332,7 @@
             } catch (error) {
                 console.error('Failed to initialize table:', error);
                 document.getElementById('tableContainer').innerHTML = 
-                    '<div class="no-data">Failed to load expenses</div>';
+                    '<div class="no-data">Falha ao carregar os gastos</div>';
             }
         }
 
@@ -384,7 +384,7 @@
                 closeDeleteModal();
             } catch (error) {
                 console.error('Error deleting expense:', error);
-                alert('Failed to delete expense. Please try again.');
+                alert('Falha ao excluir o gasto. Tente novamente.');
             }
         }
 
@@ -420,13 +420,13 @@
                 });
                 const messageDiv = document.getElementById('formMessage');
                 if (response.ok) {
-                    messageDiv.textContent = editId ? 'Expense updated successfully!' : 'Expense added successfully!';
+                    messageDiv.textContent = editId ? 'Gasto atualizado!' : 'Gasto adicionado!';
                     messageDiv.className = 'form-message success';
                     form.reset();
                     document.getElementById('selected-tags').innerHTML = '';
                     selectedTags.clear();
                     delete form.dataset.editId;
-                    form.querySelector('button[type="submit"]').textContent = 'Add Expense';
+                    form.querySelector('button[type="submit"]').textContent = 'Adicionar gasto';
                     await initialize();
                     const today = new Date();
                     const year = today.getFullYear();
@@ -435,7 +435,7 @@
                     document.getElementById('date').value = `${year}-${month}-${day}`;
                 } else {
                     const error = await response.json();
-                    messageDiv.textContent = `Error: ${error.error || 'Failed to save expense'}`;
+                    messageDiv.textContent = `Erro: ${error.error || 'Falha ao salvar o gasto'}`;
                     messageDiv.className = 'form-message error';
                 }
                 setTimeout(() => {
@@ -445,7 +445,7 @@
             } catch (error) {
                 console.error('Error saving expense:', error);
                 const messageDiv = document.getElementById('formMessage');
-                messageDiv.textContent = 'Error: Failed to save expense';
+                messageDiv.textContent = 'Erro: falha ao salvar o gasto';
                 messageDiv.className = 'form-message error';
             }
         });

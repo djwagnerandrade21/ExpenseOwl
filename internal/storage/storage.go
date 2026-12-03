@@ -95,7 +95,7 @@ type Expense struct {
 
 func (c *Config) SetBaseConfig() {
 	c.Categories = defaultCategories
-	c.Currency = "usd"
+	c.Currency = "brl"
 	c.StartDate = 1
 	// c.Tags = []string{}
 	c.RecurringExpenses = []RecurringExpense{}
@@ -235,16 +235,17 @@ func (e *RecurringExpense) Validate() error {
 
 // variables
 var defaultCategories = []string{
-	"Food",
-	"Groceries",
-	"Travel",
-	"Rent",
-	"Utilities",
-	"Entertainment",
-	"Healthcare",
-	"Shopping",
-	"Miscellaneous",
-	"Income",
+	"Alimentação",
+	"Mercado",
+	"Transporte",
+	"Moradia",
+	"Contas",
+	"Lazer",
+	"Saúde",
+	"Educação",
+	"Compras",
+	"Outros",
+	"Receita",
 }
 
 var SupportedCurrencies = []string{
