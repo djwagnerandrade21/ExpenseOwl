@@ -96,6 +96,7 @@ func main() {
 		AllowedIDs:    allowed,
 		Location:      loc,
 		Reader:        receiptReaderFromEnv(),
+		Transcriber:   transcriberFromEnv(),
 	})
 	if err := bot.Run(); err != nil {
 		log.Fatal(err)
@@ -129,4 +130,17 @@ func receiptReaderFromEnv() telegrambot.ReceiptReader {
 		log.Fatalf("IA_PROVEDOR inválido: %q (use openai, claude ou deixe vazio)", os.Getenv("IA_PROVEDOR"))
 	}
 	return nil
+}
+
+// transcriberFromEnv liga o áudio quando há chave da OpenAI (o Claude não transcreve áudio).
+func transcriberFromEnv() telegrambot.Transcriber {
+	key := strings.TrimSpace(os.Getenv("OPENAI_API_KEY"))
+	if key == "" || strings.TrimSpace(os.Getenv("IA_PROVEDOR")) == "" {
+		return nil
+	}
+	model := strings.TrimSpace(os.Getenv("OPENAI_TRANSCRICAO_MODELO"))
+	if model == "" {
+		model = "gpt-transcribe"
+	}
+	return &telegrambot.OpenAITranscriber{Key: key, Model: model}
 }

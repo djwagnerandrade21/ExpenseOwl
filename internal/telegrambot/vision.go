@@ -13,9 +13,29 @@ import (
 )
 
 // ReceiptReader lê a imagem de um comprovante e devolve os dados extraídos.
+// Com img == nil, interpreta só o texto em hint (ex.: a transcrição de um áudio).
 type ReceiptReader interface {
 	Name() string
 	Read(img []byte, mime string, categories []string, hint string, today time.Time) (ReceiptData, error)
+}
+
+// spokenPrompt é usado quando não há imagem: o texto é uma fala do usuário.
+func spokenPrompt(categories []string, transcript string, today time.Time) string {
+	return fmt.Sprintf(`Você interpreta frases faladas por um usuário brasileiro para um app pessoal de controle de gastos.
+Hoje é %s. A frase abaixo foi transcrita de um áudio e descreve um gasto ou um recebimento.
+Categorias permitidas (use exatamente uma delas): %s.
+Regras:
+- Converta valores falados em número: "trinta e cinco e noventa" = 35.90; "mil e duzentos" = 1200.
+- "ontem", "anteontem", "segunda passada", "dia 15" etc.: calcule a data a partir de hoje (formato AAAA-MM-DD). Sem data dita, use vazio.
+- descricao: curta, em português, até 40 caracteres (ex.: "Almoço", "Uber para o trabalho").
+- estabelecimento: o lugar ou pessoa, se for dito; senão vazio.
+- Salário, Pix recebido, reembolso, "recebi", "ganhei" são "receita"; o resto é "gasto".
+- eh_comprovante=true se a frase descreve um gasto ou recebimento com valor; false se não descreve.
+- Se a frase tiver mais de um gasto, use só o primeiro e avise em observacao.
+- Não invente valores: se não houver valor, use 0 e explique em observacao.
+Responda somente com o JSON pedido.
+
+Frase: "%s"`, today.Format("2006-01-02"), strings.Join(categories, ", "), transcript)
 }
 
 // ReceiptData é o JSON que pedimos para a IA devolver.
@@ -139,14 +159,18 @@ func (o *OpenAIReader) Read(img []byte, mime string, categories []string, hint s
 	if base == "" {
 		base = "https://api.openai.com"
 	}
-	dataURL := "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(img)
+	content := []any{map[string]any{"type": "text", "text": spokenPrompt(categories, hint, today)}}
+	if img != nil {
+		dataURL := "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(img)
+		content = []any{
+			map[string]any{"type": "text", "text": receiptPrompt(categories, hint, today)},
+			map[string]any{"type": "image_url", "image_url": map[string]any{"url": dataURL, "detail": "high"}},
+		}
+	}
 	payload := map[string]any{
 		"model": o.Model,
 		"messages": []any{
-			map[string]any{"role": "user", "content": []any{
-				map[string]any{"type": "text", "text": receiptPrompt(categories, hint, today)},
-				map[string]any{"type": "image_url", "image_url": map[string]any{"url": dataURL, "detail": "high"}},
-			}},
+			map[string]any{"role": "user", "content": content},
 		},
 		"response_format": map[string]any{
 			"type":        "json_schema",
@@ -191,18 +215,21 @@ func (c *ClaudeReader) Read(img []byte, mime string, categories []string, hint s
 		base = "https://api.anthropic.com"
 	}
 	schema, _ := json.Marshal(receiptSchema)
-	prompt := receiptPrompt(categories, hint, today) + "\nFormato (JSON Schema): " + string(schema)
+	var content []any
+	if img != nil {
+		content = []any{
+			map[string]any{"type": "image", "source": map[string]any{
+				"type": "base64", "media_type": mime, "data": base64.StdEncoding.EncodeToString(img),
+			}},
+			map[string]any{"type": "text", "text": receiptPrompt(categories, hint, today) + "\nFormato (JSON Schema): " + string(schema)},
+		}
+	} else {
+		content = []any{map[string]any{"type": "text", "text": spokenPrompt(categories, hint, today) + "\nFormato (JSON Schema): " + string(schema)}}
+	}
 	payload := map[string]any{
 		"model":      c.Model,
 		"max_tokens": 1024,
-		"messages": []any{
-			map[string]any{"role": "user", "content": []any{
-				map[string]any{"type": "image", "source": map[string]any{
-					"type": "base64", "media_type": mime, "data": base64.StdEncoding.EncodeToString(img),
-				}},
-				map[string]any{"type": "text", "text": prompt},
-			}},
-		},
+		"messages":   []any{map[string]any{"role": "user", "content": content}},
 	}
 	raw, status, err := postJSON(base+"/v1/messages", map[string]string{
 		"x-api-key":         c.Key,
@@ -235,7 +262,7 @@ func (c *ClaudeReader) Read(img []byte, mime string, categories []string, hint s
 // ReceiptToDraft converte o que a IA leu num rascunho para confirmação.
 func ReceiptToDraft(r ReceiptData, categories []string, now time.Time) (Draft, error) {
 	if !r.EhComprovante {
-		msg := "a imagem não parece um comprovante"
+		msg := "não encontrei um gasto ou recebimento aí"
 		if r.Observacao != "" {
 			msg += " (" + html.EscapeString(r.Observacao) + ")"
 		}

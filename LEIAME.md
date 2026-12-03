@@ -161,6 +161,19 @@ Comandos:
 
 Para editar ou excluir lançamentos, use a página **Tabela** do app.
 
+### Áudio
+
+Grave uma **mensagem de voz** no Telegram falando o gasto, por exemplo:
+"gastei trinta e cinco reais no almoço", "mercado cento e oitenta e sete e noventa ontem"
+ou "recebi quinhentos de freela". O bot mostra o que ouviu ("🎤 Ouvi: ..."), o que
+entendeu, e só grava no **Salvar**. Lançamentos por áudio ganham as etiquetas `telegram` e `audio`.
+
+- Um gasto por áudio, até 2 minutos.
+- A transcrição sempre usa a OpenAI (`OPENAI_API_KEY`, modelo `gpt-transcribe`), mesmo com
+  `IA_PROVEDOR=claude`, porque o Claude não transcreve áudio. A interpretação da frase usa
+  o provedor de `IA_PROVEDOR`.
+- Custo: frações de centavo por áudio curto.
+
 ### Foto ou print de comprovante (IA)
 
 Mande uma **foto** ou **print** de cupom fiscal, NFC-e, comprovante de Pix ou cartão,
