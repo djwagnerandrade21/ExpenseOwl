@@ -18,10 +18,27 @@ type Update struct {
 }
 
 type Message struct {
-	MessageID int64  `json:"message_id"`
-	From      *User  `json:"from"`
-	Chat      Chat   `json:"chat"`
-	Text      string `json:"text"`
+	MessageID int64       `json:"message_id"`
+	From      *User       `json:"from"`
+	Chat      Chat        `json:"chat"`
+	Text      string      `json:"text"`
+	Caption   string      `json:"caption"`
+	Photo     []PhotoSize `json:"photo"`
+	Document  *Document   `json:"document"`
+}
+
+type PhotoSize struct {
+	FileID   string `json:"file_id"`
+	Width    int    `json:"width"`
+	Height   int    `json:"height"`
+	FileSize int64  `json:"file_size"`
+}
+
+type Document struct {
+	FileID   string `json:"file_id"`
+	FileName string `json:"file_name"`
+	MimeType string `json:"mime_type"`
+	FileSize int64  `json:"file_size"`
 }
 
 type User struct {
@@ -131,6 +148,29 @@ func (t *TelegramClient) EditMessage(chatID, messageID int64, text string, kb *I
 		p["reply_markup"] = kb
 	}
 	return t.call("editMessageText", p, nil)
+}
+
+// DownloadFile baixa um arquivo enviado ao bot (limite do Telegram: 20 MB).
+func (t *TelegramClient) DownloadFile(fileID string) ([]byte, error) {
+	var f struct {
+		FilePath string `json:"file_path"`
+	}
+	if err := t.call("getFile", map[string]any{"file_id": fileID}, &f); err != nil {
+		return nil, err
+	}
+	resp, err := t.http.Get(fmt.Sprintf("%s/file/bot%s/%s", t.apiURL, t.token, f.FilePath))
+	if err != nil {
+		return nil, fmt.Errorf("falha ao baixar a imagem do Telegram")
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return nil, fmt.Errorf("Telegram devolveu HTTP %d ao baixar a imagem", resp.StatusCode)
+	}
+	return io.ReadAll(io.LimitReader(resp.Body, 20<<20))
+}
+
+func (t *TelegramClient) SendChatAction(chatID int64, action string) {
+	_ = t.call("sendChatAction", map[string]any{"chat_id": chatID, "action": action}, nil)
 }
 
 func (t *TelegramClient) AnswerCallback(id, text string) error {

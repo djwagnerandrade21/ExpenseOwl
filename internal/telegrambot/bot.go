@@ -16,6 +16,7 @@ type Settings struct {
 	OwlURL        string
 	AllowedIDs    map[int64]bool
 	Location      *time.Location
+	Reader        ReceiptReader // nil = leitura de fotos desligada
 }
 
 type Bot struct {
@@ -42,6 +43,11 @@ func (b *Bot) Run() error {
 		return fmt.Errorf("token do Telegram inválido ou sem internet: %w", err)
 	}
 	log.Printf("Bot @%s conectado. ExpenseOwl em %s", me.Username, b.cfg.OwlURL)
+	if b.cfg.Reader != nil {
+		log.Printf("Leitura de fotos ligada: %s", b.cfg.Reader.Name())
+	} else {
+		log.Printf("Leitura de fotos desligada (IA_PROVEDOR vazio)")
+	}
 	if len(b.cfg.AllowedIDs) == 0 {
 		log.Printf("ATENÇÃO: TELEGRAM_ALLOWED_IDS está vazio. O bot vai só responder o seu ID; nada será gravado até você configurar.")
 	}
@@ -49,7 +55,11 @@ func (b *Bot) Run() error {
 	for {
 		ups, err := b.tg.GetUpdates(offset)
 		if err != nil {
-			log.Printf("erro ao buscar mensagens: %v (tentando de novo em 5s)", err)
+			if strings.Contains(err.Error(), "Conflict") {
+				log.Printf("outra cópia deste bot está buscando mensagens (em outro computador ou outra pasta). Deixe só uma rodando. Tentando de novo em 5s")
+			} else {
+				log.Printf("erro ao buscar mensagens: %v (tentando de novo em 5s)", err)
+			}
 			time.Sleep(5 * time.Second)
 			continue
 		}
@@ -75,12 +85,23 @@ func (b *Bot) handle(u Update) {
 		return
 	}
 	m := u.Message
-	if m == nil || m.From == nil || m.Text == "" {
+	if m == nil || m.From == nil {
+		return
+	}
+	isImage := len(m.Photo) > 0 || (m.Document != nil && strings.HasPrefix(m.Document.MimeType, "image/"))
+	if m.Text == "" && !isImage {
+		if m.Document != nil {
+			b.send(m.Chat.ID, "Por enquanto só leio imagens (foto ou print). PDF ainda não.", nil)
+		}
 		return
 	}
 	if !b.allowed(m.From.ID) {
 		b.send(m.Chat.ID, fmt.Sprintf("Este bot é privado. Seu ID do Telegram é <code>%d</code>.\nPara liberar, coloque esse número em TELEGRAM_ALLOWED_IDS no arquivo bot.env e reinicie o bot.", m.From.ID), nil)
 		log.Printf("mensagem recusada de ID %d (não autorizado)", m.From.ID)
+		return
+	}
+	if isImage {
+		b.handleImage(m)
 		return
 	}
 	text := strings.TrimSpace(m.Text)
@@ -106,6 +127,8 @@ Mande uma mensagem com descrição, valor e (se quiser) a categoria:
 • <code>mercado 187,90 ontem</code>
 • <code>farmácia 40 15/11</code>
 • <code>+3000 salário</code> ou <code>recebi 500 freela</code> (receita)
+
+Ou mande uma <b>foto ou print</b> do comprovante (cupom, Pix, cartão, fatura): a IA lê o valor, a data e o estabelecimento. Dá para escrever uma legenda com uma dica, ex.: "jantar com a família".
 
 Eu mostro o que entendi e só gravo depois que você tocar em <b>Salvar</b>.
 
@@ -186,8 +209,15 @@ func draftText(d *Draft) string {
 	if cat == "" {
 		cat = "(escolher)"
 	}
-	return fmt.Sprintf("%s\n<b>%s</b>\nValor: <b>%s</b>\nCategoria: %s\nData: %s",
+	if d.Source == "foto" {
+		tipo += " (lido da foto)"
+	}
+	s := fmt.Sprintf("%s\n<b>%s</b>\nValor: <b>%s</b>\nCategoria: %s\nData: %s",
 		tipo, html.EscapeString(d.Name), FormatBRL(d.Amount), html.EscapeString(cat), d.Date.Format("02/01/2006"))
+	if d.Note != "" {
+		s += "\n⚠️ " + html.EscapeString(d.Note)
+	}
+	return s
 }
 
 func confirmKeyboard(id string) *InlineKeyboard {
@@ -278,7 +308,7 @@ func (b *Bot) handleCallback(q *CallbackQuery) {
 		}
 		err := b.owl.AddExpense(OwlExpense{
 			Name: d.Name, Category: d.Category, Amount: amount, Date: d.Date.UTC(),
-			Tags: []string{"telegram"},
+			Tags: tagsFor(d),
 		})
 		if err != nil {
 			b.tg.AnswerCallback(q.ID, "Erro ao salvar")
@@ -413,4 +443,66 @@ func (b *Bot) latest(n int) string {
 	}
 	sb.WriteString("\nPara editar ou excluir, use a página Tabela do app.")
 	return sb.String()
+}
+
+func tagsFor(d *Draft) []string {
+	if d.Source == "foto" {
+		return []string{"telegram", "foto"}
+	}
+	return []string{"telegram"}
+}
+
+func (b *Bot) handleImage(m *Message) {
+	chatID := m.Chat.ID
+	if b.cfg.Reader == nil {
+		b.send(chatID, "A leitura de fotos está desligada. Para ligar, preencha IA_PROVEDOR e a chave de API no bot.env e reinicie o bot.", nil)
+		return
+	}
+	fileID, mime := "", "image/jpeg"
+	if len(m.Photo) > 0 {
+		fileID = m.Photo[len(m.Photo)-1].FileID // a última é a maior resolução
+	} else {
+		fileID, mime = m.Document.FileID, m.Document.MimeType
+		if m.Document.FileSize > 20<<20 {
+			b.send(chatID, "Imagem grande demais (limite de 20 MB do Telegram).", nil)
+			return
+		}
+	}
+	switch mime {
+	case "image/jpeg", "image/png", "image/webp", "image/gif":
+	default:
+		b.send(chatID, "Formato de imagem não suportado ("+html.EscapeString(mime)+"). Mande como foto normal.", nil)
+		return
+	}
+	cfg, err := b.owl.Config()
+	if err != nil {
+		b.send(chatID, "⚠️ "+html.EscapeString(err.Error()), nil)
+		return
+	}
+	b.tg.SendChatAction(chatID, "typing")
+	img, err := b.tg.DownloadFile(fileID)
+	if err != nil {
+		b.send(chatID, "⚠️ "+html.EscapeString(err.Error()), nil)
+		return
+	}
+	now := time.Now().In(b.cfg.Location)
+	start := time.Now()
+	r, err := b.cfg.Reader.Read(img, mime, cfg.Categories, m.Caption, now)
+	if err != nil {
+		log.Printf("erro na leitura da foto: %v", err)
+		b.send(chatID, "⚠️ Não consegui ler a foto: "+html.EscapeString(err.Error()), nil)
+		return
+	}
+	log.Printf("foto lida por %s em %s", b.cfg.Reader.Name(), time.Since(start).Round(time.Millisecond))
+	d, err := ReceiptToDraft(r, cfg.Categories, now)
+	if err != nil {
+		b.send(chatID, "🤔 "+err.Error()+".", nil) // mensagens já seguras/HTML controlado
+		return
+	}
+	id := b.newPending(&d)
+	if d.Category == "" {
+		b.send(chatID, draftText(&d)+"\n\nEm qual categoria?", categoryKeyboard(id, cfg.Categories))
+		return
+	}
+	b.send(chatID, draftText(&d)+"\n\nConfira e salve:", confirmKeyboard(id))
 }

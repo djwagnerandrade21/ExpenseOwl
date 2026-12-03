@@ -24,18 +24,20 @@ com lançamento de gastos por um bot de Telegram.
 |---|-------|----------|
 | 1 | Fork + tradução PT-BR + reais | feito |
 | 2 | Bot de Telegram: texto livre, confirmação, `/resumo`, `/ultimos`, `/categorias` | feito |
-| 3 | Foto/print de comprovante lido por IA (Pix, cupom, fatura) | a fazer: escolher provedor de IA e chave de API |
+| 3 | Foto/print de comprovante lido por IA (Pix, cupom, fatura) | feito: OpenAI agora (`IA_PROVEDOR=openai`), Claude depois (`IA_PROVEDOR=claude`) |
 | 4 | Leitura do QR Code da NFC-e (Sefaz) para pegar valor/estabelecimento/itens | a fazer |
 | 5 | Iniciar junto com o Windows, sem janelas | feito |
 | 6 | Melhorias de uso: desfazer último lançamento, editar pelo bot, lembrete diário | ideias |
 | 7 | Publicar na internet com autenticação | só se/quando quiser |
 
-## Ideias para a etapa 3 (foto com IA)
+## Etapa 3 (foto com IA)
 
 - O bot recebe a foto, manda para um modelo com visão, que devolve JSON com
   valor, data, estabelecimento e categoria sugerida.
 - Mesma confirmação do texto: o bot mostra o que leu e só grava no **Salvar**.
-- Custo estimado: centavos por imagem. Precisa de uma chave de API (decisão pendente).
+- Custo estimado: frações de centavo por imagem.
+- Decisão: começar com a OpenAI (gpt-6-luna) e depois comparar com o Claude. O provedor
+  é trocado só no `bot.env`, sem mexer no código.
 
 ## Ideias para a etapa 4 (NFC-e)
 
