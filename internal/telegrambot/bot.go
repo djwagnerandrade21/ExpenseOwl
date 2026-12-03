@@ -134,6 +134,8 @@ Eu mostro o que entendi e só gravo depois que você tocar em <b>Salvar</b>.
 
 <b>Comandos</b>
 /resumo – totais do mês atual por categoria
+/resumo semana – esta semana (segunda a domingo)
+/resumo hoje – só hoje (ou /resumo ontem)
 /resumo anterior – mês passado
 /resumo 10/2026 – um mês específico
 /ultimos – os últimos 10 lançamentos
@@ -197,7 +199,7 @@ func (b *Bot) handleExpenseText(chatID int64, text string) {
 		b.send(chatID, draftText(&d)+"\n\nEm qual categoria?", categoryKeyboard(id, cfg.Categories))
 		return
 	}
-	b.send(chatID, draftText(&d)+"\n\nPosso salvar?", confirmKeyboard(id))
+	b.send(chatID, draftText(&d)+"\n\nPosso salvar?", confirmKeyboard(id, &d))
 }
 
 func draftText(d *Draft) string {
@@ -212,20 +214,43 @@ func draftText(d *Draft) string {
 	if d.Source == "foto" {
 		tipo += " (lido da foto)"
 	}
+	data := d.Date.Format("02/01/2006")
+	if dias := daysBeforeToday(d.Date); dias != 0 {
+		quando := fmt.Sprintf("há %d dias", dias)
+		switch {
+		case dias == 1:
+			quando = "ontem"
+		case dias < 0:
+			quando = "no futuro"
+		}
+		data = fmt.Sprintf("<b>%s</b> ⚠️ não é hoje (%s)", data, quando)
+	}
 	s := fmt.Sprintf("%s\n<b>%s</b>\nValor: <b>%s</b>\nCategoria: %s\nData: %s",
-		tipo, html.EscapeString(d.Name), FormatBRL(d.Amount), html.EscapeString(cat), d.Date.Format("02/01/2006"))
+		tipo, html.EscapeString(d.Name), FormatBRL(d.Amount), html.EscapeString(cat), data)
 	if d.Note != "" {
 		s += "\n⚠️ " + html.EscapeString(d.Note)
 	}
 	return s
 }
 
-func confirmKeyboard(id string) *InlineKeyboard {
-	return &InlineKeyboard{InlineKeyboard: [][]InlineButton{
+// daysBeforeToday: 0 = hoje, 1 = ontem, negativo = futuro (no fuso da própria data).
+func daysBeforeToday(t time.Time) int {
+	now := time.Now().In(t.Location())
+	a := time.Date(t.Year(), t.Month(), t.Day(), 12, 0, 0, 0, time.UTC)
+	b := time.Date(now.Year(), now.Month(), now.Day(), 12, 0, 0, 0, time.UTC)
+	return int(b.Sub(a).Hours() / 24)
+}
+
+func confirmKeyboard(id string, d *Draft) *InlineKeyboard {
+	kb := &InlineKeyboard{InlineKeyboard: [][]InlineButton{
 		{{Text: "✅ Salvar", CallbackData: "ok:" + id}},
 		{{Text: "🏷️ Trocar categoria", CallbackData: "chg:" + id}, {Text: "🔁 Gasto/Receita", CallbackData: "inv:" + id}},
-		{{Text: "❌ Cancelar", CallbackData: "x:" + id}},
 	}}
+	if d != nil && daysBeforeToday(d.Date) != 0 {
+		kb.InlineKeyboard = append(kb.InlineKeyboard, []InlineButton{{Text: "📅 Usar a data de hoje", CallbackData: "hoje:" + id}})
+	}
+	kb.InlineKeyboard = append(kb.InlineKeyboard, []InlineButton{{Text: "❌ Cancelar", CallbackData: "x:" + id}})
+	return kb
 }
 
 func categoryKeyboard(id string, categories []string) *InlineKeyboard {
@@ -268,10 +293,15 @@ func (b *Bot) handleCallback(q *CallbackQuery) {
 		b.dropPending(id)
 		b.tg.AnswerCallback(q.ID, "Cancelado")
 		b.tg.EditMessage(chatID, msgID, "❌ Cancelado. Nada foi gravado.", nil)
+	case "hoje":
+		now := time.Now().In(b.cfg.Location)
+		d.Date = now
+		b.tg.AnswerCallback(q.ID, "Data trocada para hoje")
+		b.tg.EditMessage(chatID, msgID, draftText(d)+"\n\nPosso salvar?", confirmKeyboard(id, d))
 	case "inv":
 		d.IsIncome = !d.IsIncome
 		b.tg.AnswerCallback(q.ID, "")
-		b.tg.EditMessage(chatID, msgID, draftText(d)+"\n\nPosso salvar?", confirmKeyboard(id))
+		b.tg.EditMessage(chatID, msgID, draftText(d)+"\n\nPosso salvar?", confirmKeyboard(id, d))
 	case "chg":
 		cfg, err := b.owl.Config()
 		if err != nil {
@@ -296,7 +326,7 @@ func (b *Bot) handleCallback(q *CallbackQuery) {
 			d.IsIncome = true
 		}
 		b.tg.AnswerCallback(q.ID, "")
-		b.tg.EditMessage(chatID, msgID, draftText(d)+"\n\nPosso salvar?", confirmKeyboard(id))
+		b.tg.EditMessage(chatID, msgID, draftText(d)+"\n\nPosso salvar?", confirmKeyboard(id, d))
 	case "ok":
 		if d.Category == "" {
 			b.tg.AnswerCallback(q.ID, "Escolha a categoria antes")
@@ -312,7 +342,7 @@ func (b *Bot) handleCallback(q *CallbackQuery) {
 		})
 		if err != nil {
 			b.tg.AnswerCallback(q.ID, "Erro ao salvar")
-			b.tg.EditMessage(chatID, msgID, draftText(d)+"\n\n⚠️ Não salvei: "+html.EscapeString(err.Error()), confirmKeyboard(id))
+			b.tg.EditMessage(chatID, msgID, draftText(d)+"\n\n⚠️ Não salvei: "+html.EscapeString(err.Error()), confirmKeyboard(id, d))
 			return
 		}
 		b.dropPending(id)
@@ -350,14 +380,30 @@ func (b *Bot) summary(arg string) string {
 	loc := b.cfg.Location
 	ref := time.Now().In(loc)
 	arg = Normalize(arg)
+	var start, end time.Time
+	titulo := ""
+	today := time.Date(ref.Year(), ref.Month(), ref.Day(), 0, 0, 0, 0, loc)
 	switch {
+	case arg == "hoje" || arg == "dia":
+		start, end = today, today.AddDate(0, 0, 1)
+		titulo = "hoje (" + start.Format("02/01") + ")"
+	case arg == "ontem":
+		start, end = today.AddDate(0, 0, -1), today
+		titulo = "ontem (" + start.Format("02/01") + ")"
+	case arg == "semana" || arg == "semana anterior" || arg == "semana passada":
+		start = today.AddDate(0, 0, -((int(today.Weekday()) + 6) % 7)) // segunda-feira
+		if arg != "semana" {
+			start = start.AddDate(0, 0, -7)
+		}
+		end = start.AddDate(0, 0, 7)
+		titulo = fmt.Sprintf("%s a %s", start.Format("02/01"), end.AddDate(0, 0, -1).Format("02/01/2006"))
 	case arg == "" || arg == "mes" || arg == "atual":
-	case arg == "anterior" || arg == "passado":
-		ref = ref.AddDate(0, -1, 0)
+	case arg == "anterior" || arg == "passado" || arg == "mes anterior" || arg == "mes passado":
+		ref = time.Date(ref.Year(), ref.Month()-1, min(ref.Day(), 28), 12, 0, 0, 0, loc)
 	default:
 		var mm, yy int
 		if _, err := fmt.Sscanf(arg, "%d/%d", &mm, &yy); err != nil || mm < 1 || mm > 12 {
-			return "Formato: /resumo, /resumo anterior ou /resumo 10/2026"
+			return "Formatos: /resumo (mês), /resumo semana, /resumo hoje, /resumo ontem, /resumo anterior, /resumo 10/2026"
 		}
 		if yy < 100 {
 			yy += 2000
@@ -367,7 +413,9 @@ func (b *Bot) summary(arg string) string {
 			ref = ref.AddDate(0, 0, cfg.StartDate-15)
 		}
 	}
-	start, end := periodBounds(ref, cfg.StartDate, loc)
+	if titulo == "" {
+		start, end = periodBounds(ref, cfg.StartDate, loc)
+	}
 
 	totals := map[string]float64{}
 	var gastos, receitas float64
@@ -385,9 +433,11 @@ func (b *Bot) summary(arg string) string {
 			receitas += e.Amount
 		}
 	}
-	titulo := fmt.Sprintf("%s de %d", mesesPT[start.Month()], start.Year())
-	if cfg.StartDate > 1 {
-		titulo = fmt.Sprintf("%s a %s", start.Format("02/01"), end.AddDate(0, 0, -1).Format("02/01/2006"))
+	if titulo == "" { // mês
+		titulo = fmt.Sprintf("%s de %d", mesesPT[start.Month()], start.Year())
+		if cfg.StartDate > 1 {
+			titulo = fmt.Sprintf("%s a %s", start.Format("02/01"), end.AddDate(0, 0, -1).Format("02/01/2006"))
+		}
 	}
 	if count == 0 {
 		return fmt.Sprintf("📊 <b>Resumo de %s</b>\nNenhum lançamento nesse período.", titulo)
@@ -504,5 +554,5 @@ func (b *Bot) handleImage(m *Message) {
 		b.send(chatID, draftText(&d)+"\n\nEm qual categoria?", categoryKeyboard(id, cfg.Categories))
 		return
 	}
-	b.send(chatID, draftText(&d)+"\n\nConfira e salve:", confirmKeyboard(id))
+	b.send(chatID, draftText(&d)+"\n\nConfira e salve:", confirmKeyboard(id, &d))
 }

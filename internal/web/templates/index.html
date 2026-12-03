@@ -113,7 +113,7 @@
         </div>
 
         <div class="chart-container">
-            <div id="noDataMessage" class="no-data" style="display: none; width: 100%;">Nenhum gasto registrado neste mês.</div>
+            <div id="noDataMessage" class="no-data" style="display: none; width: 100%;">Nenhum gasto registrado neste período.</div>
             <div class="chart-box">
                 <canvas id="categoryPieChart"></canvas>
             </div>
@@ -357,6 +357,7 @@
                 
                 const uniqueCategories = [...new Set(allExpenses.map(exp => exp.category))];
                 assignCategoryColors(uniqueCategories);
+                setupPeriodSelector(updateChartAndLegend);
                 updateMonthDisplay();
                 updateChartAndLegend();
                 setupTagInput();
@@ -452,13 +453,13 @@
         }
 
         document.getElementById('prevMonth').addEventListener('click', () => {
-            currentDate.setMonth(currentDate.getMonth() - 1);
+            shiftPeriod(-1);
             updateMonthDisplay();
             updateChartAndLegend();
         });
 
         document.getElementById('nextMonth').addEventListener('click', () => {
-            currentDate.setMonth(currentDate.getMonth() + 1);
+            shiftPeriod(1);
             updateMonthDisplay();
             updateChartAndLegend();
         });
