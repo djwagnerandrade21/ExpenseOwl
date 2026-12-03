@@ -1,13 +1,12 @@
 @echo off
-REM Inicia o ExpenseOwl e o bot de Telegram no Windows.
-REM Coloque este arquivo na mesma pasta de expenseowl.exe, telegrambot.exe e bot.env.
+REM Inicia o ExpenseOwl e o bot de Telegram (sem janelas) e abre o painel no navegador.
+REM Se ja estiverem rodando, so abre o navegador.
 cd /d "%~dp0"
-start "ExpenseOwl" expenseowl.exe -port 8080
-timeout /t 2 /nobreak >nul
-if exist bot.env (
-    start "Bot Telegram" telegrambot.exe
-) else (
-    echo Arquivo bot.env nao encontrado: o bot nao foi iniciado.
+if not exist bot.env (
+    echo Arquivo bot.env nao encontrado: so o app vai iniciar, o bot nao.
     echo Copie bot.env.exemplo para bot.env e preencha o token.
+    timeout /t 5
 )
+wscript.exe "%~dp0iniciar-oculto.vbs"
+timeout /t 2 /nobreak >nul
 start "" http://localhost:8080

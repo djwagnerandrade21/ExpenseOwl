@@ -19,7 +19,7 @@ Faça backup dessa pasta de vez em quando (ou use Configurações > Exportar par
 ### Opção A: usar os .exe prontos
 
 1. Crie uma pasta dentro do OneDrive, por exemplo `C:\Users\<você>\OneDrive\ControleGastos`.
-2. Coloque nela: `expenseowl.exe`, `telegrambot.exe`, `bot.env.exemplo` e `iniciar-windows.bat`.
+2. Coloque nela os dois `.exe`, o `bot.env.exemplo` e os scripts da pasta `scripts` (`.bat` e `.vbs`).
 3. Dê dois cliques no `iniciar-windows.bat` e abra http://localhost:8080.
 
 Estrutura da pasta depois do primeiro uso:
@@ -29,9 +29,11 @@ ControleGastos\
 ├── expenseowl.exe        app (painel, tabela, configurações)
 ├── telegrambot.exe       bot de Telegram
 ├── iniciar-windows.bat   abre os dois e o navegador
+├── instalar-inicializacao.bat, remover-inicializacao.bat, parar.bat, iniciar-oculto.vbs
 ├── bot.env.exemplo       modelo de configuração do bot
 ├── bot.env               sua configuração (token), criada por você
-└── data\                 seus lançamentos (criada sozinha na primeira vez)
+├── data\                 seus lançamentos (criada sozinha na primeira vez)
+└── logs\                 registros do app e do bot
 ```
 
 #### Usando o OneDrive
@@ -98,9 +100,27 @@ ajuda - como usar
 
 Pronto. Só os IDs dessa lista conseguem usar o bot; qualquer outra pessoa que achar o bot é recusada.
 
-Dica: o `iniciar-windows.bat` abre os dois programas e o navegador de uma vez.
-Para iniciar junto com o Windows, coloque um atalho dele em `shell:startup`
-(Win+R, digite `shell:startup`).
+### Iniciar junto com o Windows
+
+Dê dois cliques em `instalar-inicializacao.bat` uma vez. Ele cria um atalho na pasta de
+inicialização do Windows e já liga o app e o bot. A partir daí, toda vez que o Windows
+iniciar, os dois sobem sozinhos, **sem abrir janelas** (cerca de 20 segundos depois do login,
+para dar tempo de a rede e o OneDrive ficarem prontos).
+
+| Arquivo | Para que serve |
+|---|---|
+| `iniciar-windows.bat` | liga o app e o bot (se ainda não estiverem rodando) e abre o painel |
+| `instalar-inicializacao.bat` | ativa o início automático com o Windows |
+| `remover-inicializacao.bat` | desativa o início automático (não apaga dados) |
+| `parar.bat` | desliga o app e o bot |
+| `iniciar-oculto.vbs` | usado pelos outros; liga tudo sem janelas |
+
+Como não há janelas, os registros (e erros) ficam em `logs\expenseowl.log` e
+`logs\telegrambot.log`. Se o bot não responder, olhe primeiro esses arquivos.
+
+**E se o PC estiver desligado?** O Telegram guarda as mensagens enviadas ao bot por até
+24 horas. Quando o PC ligar, o bot recebe e responde todas elas, pedindo a confirmação
+normalmente. Mensagens com mais de 24 horas se perdem.
 
 ## 4. Usando o bot
 

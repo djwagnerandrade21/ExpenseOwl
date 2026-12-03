@@ -26,8 +26,9 @@ com lançamento de gastos por um bot de Telegram.
 | 2 | Bot de Telegram: texto livre, confirmação, `/resumo`, `/ultimos`, `/categorias` | feito |
 | 3 | Foto/print de comprovante lido por IA (Pix, cupom, fatura) | a fazer: escolher provedor de IA e chave de API |
 | 4 | Leitura do QR Code da NFC-e (Sefaz) para pegar valor/estabelecimento/itens | a fazer |
-| 5 | Melhorias de uso: desfazer último lançamento, editar pelo bot, lembrete diário | ideias |
-| 6 | Publicar na internet com autenticação | só se/quando quiser |
+| 5 | Iniciar junto com o Windows, sem janelas | feito |
+| 6 | Melhorias de uso: desfazer último lançamento, editar pelo bot, lembrete diário | ideias |
+| 7 | Publicar na internet com autenticação | só se/quando quiser |
 
 ## Ideias para a etapa 3 (foto com IA)
 
