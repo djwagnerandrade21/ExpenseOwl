@@ -11,7 +11,7 @@ com lançamento de gastos por um bot de Telegram.
 - **Entrada de gastos:** bot de Telegram. Sempre mostra o que entendeu e só grava
   depois da confirmação (botão **Salvar**).
 - **Resumo:** comando `/resumo` com totais por categoria, gastos, receitas e saldo.
-- **Onde roda:** por enquanto só localmente, no computador (Windows).
+- **Onde roda:** por enquanto só localmente, no computador (Windows), na pasta `OneDrive\ControleGastos`, para os dados ficarem salvos na nuvem.
   O bot de Telegram funciona mesmo assim, porque é ele quem busca as mensagens
   no Telegram (não precisa abrir porta nem publicar nada).
 - **Se publicar na internet depois:** o ExpenseOwl não tem login, então é
