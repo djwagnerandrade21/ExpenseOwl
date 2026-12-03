@@ -1,3 +1,5 @@
+> **Versão em português:** este fork está traduzido para PT-BR, usa reais e tem um bot de Telegram. Veja o [LEIAME.md](LEIAME.md) e o [PLANO.md](PLANO.md).
+
 <p align="center">
 <img src="/assets/logo.png" alt="ExpenseOwl Logo" width="200" height="200" /><br>
 </p>

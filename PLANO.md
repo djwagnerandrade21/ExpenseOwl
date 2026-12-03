@@ -1,0 +1,48 @@
+# Plano do projeto: controle de gastos pessoal
+
+App de controle de gastos em português e em reais, baseado no
+[ExpenseOwl](https://github.com/tanq16/ExpenseOwl) (Go + HTML/JS, licença MIT),
+com lançamento de gastos por um bot de Telegram.
+
+## Decisões tomadas
+
+- **Base:** fork do ExpenseOwl na conta `djwagnerandrade21`, traduzido para PT-BR.
+  Moeda padrão: real (R$ 1.234,56). Categorias padrão em português.
+- **Entrada de gastos:** bot de Telegram. Sempre mostra o que entendeu e só grava
+  depois da confirmação (botão **Salvar**).
+- **Resumo:** comando `/resumo` com totais por categoria, gastos, receitas e saldo.
+- **Onde roda:** por enquanto só localmente, no computador (Windows).
+  O bot de Telegram funciona mesmo assim, porque é ele quem busca as mensagens
+  no Telegram (não precisa abrir porta nem publicar nada).
+- **Se publicar na internet depois:** o ExpenseOwl não tem login, então é
+  obrigatório colocar autenticação na frente (ex.: Authelia, ou Cloudflare Tunnel
+  com Cloudflare Access).
+
+## Etapas
+
+| # | Etapa | Situação |
+|---|-------|----------|
+| 1 | Fork + tradução PT-BR + reais | feito |
+| 2 | Bot de Telegram: texto livre, confirmação, `/resumo`, `/ultimos`, `/categorias` | feito |
+| 3 | Foto/print de comprovante lido por IA (Pix, cupom, fatura) | a fazer: escolher provedor de IA e chave de API |
+| 4 | Leitura do QR Code da NFC-e (Sefaz) para pegar valor/estabelecimento/itens | a fazer |
+| 5 | Melhorias de uso: desfazer último lançamento, editar pelo bot, lembrete diário | ideias |
+| 6 | Publicar na internet com autenticação | só se/quando quiser |
+
+## Ideias para a etapa 3 (foto com IA)
+
+- O bot recebe a foto, manda para um modelo com visão, que devolve JSON com
+  valor, data, estabelecimento e categoria sugerida.
+- Mesma confirmação do texto: o bot mostra o que leu e só grava no **Salvar**.
+- Custo estimado: centavos por imagem. Precisa de uma chave de API (decisão pendente).
+
+## Ideias para a etapa 4 (NFC-e)
+
+- O QR Code da NFC-e tem a URL de consulta da Sefaz do estado, com a chave de 44 dígitos.
+- O bot decodifica o QR da foto, consulta a página da Sefaz e extrai valor total,
+  data, CNPJ/nome do emitente (e, se der, os itens).
+- Cada estado tem um layout de página diferente; começar pelo seu estado.
+
+## Como testar
+
+Veja o [LEIAME.md](LEIAME.md).
