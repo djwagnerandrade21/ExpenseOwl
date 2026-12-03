@@ -16,6 +16,8 @@ type Draft struct {
 	Amount   float64
 	IsIncome bool
 	Date     time.Time
+	Note     string // observação da IA, se houver
+	Source   string // "texto" ou "foto"
 }
 
 var reAmount = regexp.MustCompile(`^(?i)r?\$?\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)$`)

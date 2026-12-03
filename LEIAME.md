@@ -151,6 +151,46 @@ Comandos:
 
 Para editar ou excluir lançamentos, use a página **Tabela** do app.
 
+### Foto ou print de comprovante (IA)
+
+Mande uma **foto** ou **print** de cupom fiscal, NFC-e, comprovante de Pix ou cartão,
+boleto pago ou fatura. A IA lê o valor total, a data e o estabelecimento e sugere a
+categoria. Como no texto, o bot mostra o que leu (com "lido da foto") e só grava no **Salvar**.
+Se quiser, escreva uma legenda na foto com uma dica (ex.: "jantar de aniversário").
+Os lançamentos por foto ganham as etiquetas `telegram` e `foto`.
+
+Para ligar, acrescente no `bot.env` e reinicie o bot (`parar.bat` e depois `iniciar-windows.bat`):
+
+```
+IA_PROVEDOR=openai
+OPENAI_API_KEY=sk-...
+OPENAI_MODELO=gpt-6-luna
+```
+
+Como conseguir a chave da OpenAI:
+
+1. Entre em https://platform.openai.com com a sua conta (a mesma do ChatGPT serve).
+2. Em **Settings > Billing**, adicione crédito. **A API é cobrada à parte da assinatura do
+   ChatGPT Plus**; o Plus não dá crédito de API. Cada foto custa frações de centavo de dólar.
+   Dá para definir um limite mensal de gasto em **Limits**.
+3. Em **API keys**, clique em **Create new secret key**, copie a chave (começa com `sk-`) e
+   cole em `OPENAI_API_KEY`. Ela só aparece uma vez.
+
+Para testar o **Claude** depois, troque para:
+
+```
+IA_PROVEDOR=claude
+ANTHROPIC_API_KEY=sk-ant-...
+CLAUDE_MODELO=claude-haiku-5-5
+```
+
+(chave em https://console.anthropic.com/settings/keys). As duas chaves podem ficar no
+`bot.env` ao mesmo tempo; vale a que estiver em `IA_PROVEDOR`. Deixe `IA_PROVEDOR` vazio
+para desligar a leitura de fotos.
+
+A imagem é enviada para o provedor escolhido para ser lida. Não mande fotos com dados
+que você não queira compartilhar com ele.
+
 ---
 
 ## Segurança

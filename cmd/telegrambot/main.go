@@ -77,8 +77,38 @@ func main() {
 		OwlURL:        owlURL,
 		AllowedIDs:    allowed,
 		Location:      loc,
+		Reader:        receiptReaderFromEnv(),
 	})
 	if err := bot.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// receiptReaderFromEnv escolhe a IA que lê fotos de comprovantes.
+func receiptReaderFromEnv() telegrambot.ReceiptReader {
+	envOr := func(k, def string) string {
+		if v := strings.TrimSpace(os.Getenv(k)); v != "" {
+			return v
+		}
+		return def
+	}
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("IA_PROVEDOR"))) {
+	case "":
+		return nil
+	case "openai", "chatgpt":
+		key := os.Getenv("OPENAI_API_KEY")
+		if key == "" {
+			log.Fatal("IA_PROVEDOR=openai, mas falta OPENAI_API_KEY no bot.env")
+		}
+		return &telegrambot.OpenAIReader{Key: key, Model: envOr("OPENAI_MODELO", "gpt-6-luna")}
+	case "claude", "anthropic":
+		key := os.Getenv("ANTHROPIC_API_KEY")
+		if key == "" {
+			log.Fatal("IA_PROVEDOR=claude, mas falta ANTHROPIC_API_KEY no bot.env")
+		}
+		return &telegrambot.ClaudeReader{Key: key, Model: envOr("CLAUDE_MODELO", "claude-haiku-5-5")}
+	default:
+		log.Fatalf("IA_PROVEDOR inválido: %q (use openai, claude ou deixe vazio)", os.Getenv("IA_PROVEDOR"))
+	}
+	return nil
 }
