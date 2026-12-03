@@ -104,6 +104,19 @@ header {
     cursor: not-allowed;
 }
 
+.period-selector {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.period-selector .nav-button.active {
+    background-color: var(--accent, #3A86FF);
+    border-color: var(--accent, #3A86FF);
+    color: #fff;
+}
+
 .current-month {
     font-size: 1.5rem;
     font-weight: bold;

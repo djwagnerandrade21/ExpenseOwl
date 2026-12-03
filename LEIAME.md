@@ -68,6 +68,9 @@ go build -o telegrambot.exe ./cmd/telegrambot
 - Abra **Configurações** (ícone de engrenagem) e confira as categorias e a moeda (R$).
   As categorias padrão são: Alimentação, Mercado, Transporte, Moradia, Contas, Lazer,
   Saúde, Educação, Compras, Outros e Receita. Pode criar, apagar e reordenar.
+- No **Painel** e na **Tabela**, os botões **Mês / Semana / Dia** abaixo das setas escolhem o
+  período mostrado; as setas andam um mês, uma semana ou um dia. Clicar no título volta para hoje.
+  A escolha fica guardada no navegador.
 - O valor que você digita é sempre positivo. Marque **É receita (entrada)** para salário, Pix recebido etc.
 
 ---
@@ -148,6 +151,8 @@ Os lançamentos feitos pelo bot ganham a etiqueta `telegram`.
 Comandos:
 
 - `/resumo`: totais do mês atual por categoria, com gastos, receitas e saldo
+- `/resumo semana`: esta semana, de segunda a domingo (`/resumo semana passada` também funciona)
+- `/resumo hoje` ou `/resumo ontem`: só um dia
 - `/resumo anterior`: mês passado
 - `/resumo 10/2026`: um mês específico
 - `/ultimos`: os 10 lançamentos mais recentes
@@ -163,6 +168,8 @@ boleto pago ou fatura. A IA lê o valor total, a data e o estabelecimento e suge
 categoria. Como no texto, o bot mostra o que leu (com "lido da foto") e só grava no **Salvar**.
 Se quiser, escreva uma legenda na foto com uma dica (ex.: "jantar de aniversário").
 Os lançamentos por foto ganham as etiquetas `telegram` e `foto`.
+Quando a data lida no comprovante não é a de hoje, o bot avisa em destaque
+("⚠️ não é hoje") e oferece o botão **Usar a data de hoje**.
 
 Para ligar, acrescente no `bot.env` e reinicie o bot (`parar.bat` e depois `iniciar-windows.bat`):
 

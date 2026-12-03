@@ -91,11 +91,98 @@ function formatDateFromUTC(utcDateString) {
     });
 }
 
+// ---- Período: mês, semana ou dia ----
+let periodMode = localStorage.getItem('periodo') || 'mes';
+if (!['mes', 'semana', 'dia'].includes(periodMode)) periodMode = 'mes';
+
+function getWeekBounds(date) {
+    // semana de segunda a domingo
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const diff = (d.getDay() + 6) % 7;
+    const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - diff);
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6, 23, 59, 59, 999);
+    return { start, end };
+}
+
+function getDayBounds(date) {
+    const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const end = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
+    return { start, end };
+}
+
+function getPeriodBounds(date) {
+    if (periodMode === 'semana') return getWeekBounds(date);
+    if (periodMode === 'dia') return getDayBounds(date);
+    return getMonthBounds(date);
+}
+
+function formatPeriod(date) {
+    const short = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    if (periodMode === 'semana') {
+        const { start, end } = getWeekBounds(date);
+        return `${short(start)} a ${short(end)}/${end.getFullYear()}`;
+    }
+    if (periodMode === 'dia') {
+        const t = date.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' });
+        return t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    return formatMonth(date);
+}
+
+function shiftPeriod(direction) {
+    if (periodMode === 'semana') {
+        currentDate.setDate(currentDate.getDate() + 7 * direction);
+    } else if (periodMode === 'dia') {
+        currentDate.setDate(currentDate.getDate() + direction);
+    } else {
+        currentDate.setDate(1); // evita pular mês (ex.: 31/01 + 1 mês)
+        currentDate.setMonth(currentDate.getMonth() + direction);
+    }
+}
+
+// Cria os botões Mês / Semana / Dia abaixo das setas. onChange redesenha a página.
+function setupPeriodSelector(onChange) {
+    const nav = document.querySelector('.month-navigation');
+    if (!nav || document.getElementById('periodSelector')) return;
+    const box = document.createElement('div');
+    box.id = 'periodSelector';
+    box.className = 'period-selector';
+    [['mes', 'Mês'], ['semana', 'Semana'], ['dia', 'Dia']].forEach(([mode, label]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nav-button' + (mode === periodMode ? ' active' : '');
+        btn.textContent = label;
+        btn.dataset.mode = mode;
+        btn.addEventListener('click', () => {
+            periodMode = mode;
+            localStorage.setItem('periodo', mode);
+            box.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+            updateMonthDisplay();
+            onChange();
+        });
+        box.appendChild(btn);
+    });
+    nav.insertAdjacentElement('afterend', box);
+    // clicar no título volta para hoje
+    const label = document.getElementById('currentMonth');
+    if (label) {
+        label.title = 'Voltar para hoje';
+        label.style.cursor = 'pointer';
+        label.addEventListener('click', () => {
+            currentDate = new Date();
+            updateMonthDisplay();
+            onChange();
+        });
+    }
+}
+
 function updateMonthDisplay() {
     const currentMonthEl = document.getElementById('currentMonth');
     if (currentMonthEl) {
-        currentMonthEl.textContent = formatMonth(currentDate);
+        currentMonthEl.textContent = formatPeriod(currentDate);
     }
+    const sel = document.getElementById('periodSelector');
+    if (sel) sel.style.display = document.querySelector('.month-navigation')?.style.display === 'none' ? 'none' : 'flex';
 }
 
 function getMonthBounds(date) {
@@ -132,8 +219,9 @@ function getMonthBounds(date) {
     }
 }
 
+// devolve os lançamentos do período escolhido (mês, semana ou dia)
 function getMonthExpenses(expenses) {
-    const { start, end } = getMonthBounds(currentDate);
+    const { start, end } = getPeriodBounds(currentDate);
     return expenses.filter(exp => {
         const expDate = new Date(exp.date);
         return expDate >= start && expDate <= end;
