@@ -30,6 +30,7 @@ ControleGastos\
 ├── telegrambot.exe       bot de Telegram
 ├── iniciar-windows.bat   abre os dois e o navegador
 ├── instalar-inicializacao.bat, remover-inicializacao.bat, parar.bat, iniciar-oculto.vbs
+├── liberar-celular.bat, bloquear-celular.bat
 ├── bot.env.exemplo       modelo de configuração do bot
 ├── bot.env               sua configuração (token), criada por você
 ├── data\                 seus lançamentos (criada sozinha na primeira vez)
@@ -74,6 +75,31 @@ go build -o telegrambot.exe ./cmd/telegrambot
 - O valor que você digita é sempre positivo. Marque **É receita (entrada)** para salário, Pix recebido etc.
 
 ---
+
+## Usar o painel no celular
+
+O bot do Telegram já funciona de qualquer lugar. Para abrir o **painel** (gráfico, tabela)
+no celular, por enquanto só em casa. O PC precisa estar ligado com o app rodando.
+
+### Em casa, no mesmo Wi-Fi (mais simples)
+
+1. Dê dois cliques em `liberar-celular.bat` e aceite o pedido de administrador.
+   Ele libera a porta 8080 no Firewall **só para redes privadas** e mostra o endereço,
+   algo como `http://192.168.0.15:8080`.
+2. Se ele avisar que a rede está como **Pública**, mude para **Privada** em
+   Configurações > Rede e Internet > (sua rede) > Perfil de rede.
+3. No celular, conectado no mesmo Wi-Fi, abra esse endereço no Chrome.
+4. Para ter um ícone: menu ⋮ > **Adicionar à tela inicial**. Nesse modo (sem HTTPS) ele abre
+   como atalho do navegador, não como app instalado.
+
+Atenção: o app não tem senha. Qualquer aparelho no seu Wi-Fi que souber o endereço consegue
+abrir o painel. Em casa, com Wi-Fi com senha, costuma ser aceitável. Para desfazer:
+`bloquear-celular.bat`. Se o IP do PC mudar, rode o `liberar-celular.bat` de novo para ver o novo.
+
+### Fora de casa
+
+Ainda não configurado. Fica para depois (ideia: Tailscale, que cria uma rede privada só
+entre os seus aparelhos, sem abrir o painel na internet). Veja o PLANO.md.
 
 ## 2. Criar o bot no Telegram (BotFather)
 
