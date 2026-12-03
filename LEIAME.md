@@ -30,6 +30,7 @@ ControleGastos\
 ├── telegrambot.exe       bot de Telegram
 ├── iniciar-windows.bat   abre os dois e o navegador
 ├── instalar-inicializacao.bat, remover-inicializacao.bat, parar.bat, iniciar-oculto.vbs
+├── liberar-celular.bat, bloquear-celular.bat, tailscale-ativar.bat
 ├── bot.env.exemplo       modelo de configuração do bot
 ├── bot.env               sua configuração (token), criada por você
 ├── data\                 seus lançamentos (criada sozinha na primeira vez)
@@ -74,6 +75,45 @@ go build -o telegrambot.exe ./cmd/telegrambot
 - O valor que você digita é sempre positivo. Marque **É receita (entrada)** para salário, Pix recebido etc.
 
 ---
+
+## Usar o painel no celular
+
+O bot do Telegram já funciona de qualquer lugar. Para abrir o **painel** (gráfico, tabela)
+no celular, há dois jeitos. Nos dois, o PC precisa estar ligado com o app rodando.
+
+### Em casa, no mesmo Wi-Fi (mais simples)
+
+1. Dê dois cliques em `liberar-celular.bat` e aceite o pedido de administrador.
+   Ele libera a porta 8080 no Firewall **só para redes privadas** e mostra o endereço,
+   algo como `http://192.168.0.15:8080`.
+2. Se ele avisar que a rede está como **Pública**, mude para **Privada** em
+   Configurações > Rede e Internet > (sua rede) > Perfil de rede.
+3. No celular, conectado no mesmo Wi-Fi, abra esse endereço no Chrome.
+4. Para ter um ícone: menu ⋮ > **Adicionar à tela inicial**. Nesse modo (sem HTTPS) ele abre
+   como atalho do navegador, não como app instalado.
+
+Atenção: o app não tem senha. Qualquer aparelho no seu Wi-Fi que souber o endereço consegue
+abrir o painel. Em casa, com Wi-Fi com senha, costuma ser aceitável. Para desfazer:
+`bloquear-celular.bat`. Se o IP do PC mudar, rode o `liberar-celular.bat` de novo para ver o novo.
+
+### De qualquer lugar, com Tailscale (recomendado)
+
+O [Tailscale](https://tailscale.com) cria uma rede privada só entre os **seus** aparelhos.
+O painel não fica aberto na internet: só quem está logado na sua conta Tailscale acessa.
+O plano gratuito pessoal atende.
+
+1. No PC: instale em https://tailscale.com/download/windows e entre com uma conta
+   (Google, Microsoft etc.).
+2. No celular: instale o app **Tailscale** (Play Store) e entre com a **mesma conta**.
+3. No PC, dê dois cliques em `tailscale-ativar.bat`. Na primeira vez pode abrir uma página
+   pedindo para habilitar certificados HTTPS: aceite e rode o arquivo de novo.
+4. Ele mostra um endereço `https://<nome-do-pc>.<sua-rede>.ts.net`. Abra no Chrome do celular
+   (com o Tailscale ligado no celular).
+5. Como é HTTPS, o Chrome oferece **Instalar app** (menu ⋮ > Instalar app / Adicionar à tela
+   inicial): o painel abre em tela cheia, como um aplicativo.
+
+Para desligar: `tailscale serve off` no PC. Com o Tailscale você não precisa do
+`liberar-celular.bat` (pode usar o `bloquear-celular.bat`).
 
 ## 2. Criar o bot no Telegram (BotFather)
 

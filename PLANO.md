@@ -28,6 +28,7 @@ com lançamento de gastos por um bot de Telegram.
 | 4 | Leitura do QR Code da NFC-e (Sefaz) para pegar valor/estabelecimento/itens | adiado |
 | 5 | Iniciar junto com o Windows, sem janelas | feito |
 | 5b | Lançar gasto por mensagem de áudio (transcrição OpenAI + IA) | feito |
+| 5c | Painel no celular: Wi-Fi de casa (firewall) ou Tailscale com HTTPS (PWA) | feito |
 | 6 | Melhorias de uso: desfazer último lançamento, editar pelo bot, lembrete diário | ideias |
 | 7 | Publicar na internet com autenticação | só se/quando quiser |
 
