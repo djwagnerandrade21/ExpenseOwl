@@ -30,7 +30,7 @@ ControleGastos\
 ├── telegrambot.exe       bot de Telegram
 ├── iniciar-windows.bat   abre os dois e o navegador
 ├── instalar-inicializacao.bat, remover-inicializacao.bat, parar.bat, iniciar-oculto.vbs
-├── liberar-celular.bat, bloquear-celular.bat, tailscale-ativar.bat
+├── liberar-celular.bat, bloquear-celular.bat
 ├── bot.env.exemplo       modelo de configuração do bot
 ├── bot.env               sua configuração (token), criada por você
 ├── data\                 seus lançamentos (criada sozinha na primeira vez)
@@ -79,7 +79,7 @@ go build -o telegrambot.exe ./cmd/telegrambot
 ## Usar o painel no celular
 
 O bot do Telegram já funciona de qualquer lugar. Para abrir o **painel** (gráfico, tabela)
-no celular, há dois jeitos. Nos dois, o PC precisa estar ligado com o app rodando.
+no celular, por enquanto só em casa. O PC precisa estar ligado com o app rodando.
 
 ### Em casa, no mesmo Wi-Fi (mais simples)
 
@@ -96,24 +96,10 @@ Atenção: o app não tem senha. Qualquer aparelho no seu Wi-Fi que souber o end
 abrir o painel. Em casa, com Wi-Fi com senha, costuma ser aceitável. Para desfazer:
 `bloquear-celular.bat`. Se o IP do PC mudar, rode o `liberar-celular.bat` de novo para ver o novo.
 
-### De qualquer lugar, com Tailscale (recomendado)
+### Fora de casa
 
-O [Tailscale](https://tailscale.com) cria uma rede privada só entre os **seus** aparelhos.
-O painel não fica aberto na internet: só quem está logado na sua conta Tailscale acessa.
-O plano gratuito pessoal atende.
-
-1. No PC: instale em https://tailscale.com/download/windows e entre com uma conta
-   (Google, Microsoft etc.).
-2. No celular: instale o app **Tailscale** (Play Store) e entre com a **mesma conta**.
-3. No PC, dê dois cliques em `tailscale-ativar.bat`. Na primeira vez pode abrir uma página
-   pedindo para habilitar certificados HTTPS: aceite e rode o arquivo de novo.
-4. Ele mostra um endereço `https://<nome-do-pc>.<sua-rede>.ts.net`. Abra no Chrome do celular
-   (com o Tailscale ligado no celular).
-5. Como é HTTPS, o Chrome oferece **Instalar app** (menu ⋮ > Instalar app / Adicionar à tela
-   inicial): o painel abre em tela cheia, como um aplicativo.
-
-Para desligar: `tailscale serve off` no PC. Com o Tailscale você não precisa do
-`liberar-celular.bat` (pode usar o `bloquear-celular.bat`).
+Ainda não configurado. Fica para depois (ideia: Tailscale, que cria uma rede privada só
+entre os seus aparelhos, sem abrir o painel na internet). Veja o PLANO.md.
 
 ## 2. Criar o bot no Telegram (BotFather)
 
