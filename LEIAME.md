@@ -18,9 +18,34 @@ Faça backup dessa pasta de vez em quando (ou use Configurações > Exportar par
 
 ### Opção A: usar os .exe prontos
 
-1. Crie uma pasta, por exemplo `C:\ControleGastos`.
+1. Crie uma pasta dentro do OneDrive, por exemplo `C:\Users\<você>\OneDrive\ControleGastos`.
 2. Coloque nela: `expenseowl.exe`, `telegrambot.exe`, `bot.env.exemplo` e `iniciar-windows.bat`.
-3. Dê dois cliques em `expenseowl.exe` (ou no `iniciar-windows.bat`) e abra http://localhost:8080.
+3. Dê dois cliques no `iniciar-windows.bat` e abra http://localhost:8080.
+
+Estrutura da pasta depois do primeiro uso:
+
+```
+ControleGastos\
+├── expenseowl.exe        app (painel, tabela, configurações)
+├── telegrambot.exe       bot de Telegram
+├── iniciar-windows.bat   abre os dois e o navegador
+├── bot.env.exemplo       modelo de configuração do bot
+├── bot.env               sua configuração (token), criada por você
+└── data\                 seus lançamentos (criada sozinha na primeira vez)
+```
+
+#### Usando o OneDrive
+
+Com a pasta no OneDrive, a pasta `data` (seus gastos) fica salva na nuvem automaticamente.
+Cuidados:
+
+- Rode o app em **um computador por vez**. Se dois PCs gravarem na mesma pasta ao mesmo
+  tempo, o OneDrive cria cópias em conflito (`expenses-wagner-pc.json` etc.).
+- Clique com o botão direito na pasta `ControleGastos` e escolha
+  **Sempre manter neste dispositivo**, para os arquivos nunca ficarem só na nuvem.
+- O `bot.env` (com o token do bot) também vai para a sua nuvem do OneDrive. Ela é privada,
+  mas não compartilhe essa pasta com ninguém.
+- O código-fonte continua no GitHub. Não coloque um clone do repositório (`.git`) dentro do OneDrive.
 
 Na primeira vez o Windows pode mostrar "O Windows protegeu o computador" porque o
 programa não é assinado: clique em **Mais informações > Executar assim mesmo**.
