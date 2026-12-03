@@ -55,7 +55,11 @@ func (b *Bot) Run() error {
 	for {
 		ups, err := b.tg.GetUpdates(offset)
 		if err != nil {
-			log.Printf("erro ao buscar mensagens: %v (tentando de novo em 5s)", err)
+			if strings.Contains(err.Error(), "Conflict") {
+				log.Printf("outra cópia deste bot está buscando mensagens (em outro computador ou outra pasta). Deixe só uma rodando. Tentando de novo em 5s")
+			} else {
+				log.Printf("erro ao buscar mensagens: %v (tentando de novo em 5s)", err)
+			}
 			time.Sleep(5 * time.Second)
 			continue
 		}

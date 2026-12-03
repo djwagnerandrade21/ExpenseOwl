@@ -8,6 +8,7 @@ import (
 	"bufio"
 	"flag"
 	"log"
+	"net"
 	"os"
 	"strconv"
 	"strings"
@@ -42,9 +43,26 @@ func loadEnvFile(path string) {
 	log.Printf("configuração lida de %s", path)
 }
 
+// singleInstance garante uma cópia só do bot no computador. O Telegram não aceita
+// duas cópias buscando mensagens ao mesmo tempo (erro "Conflict ... getUpdates").
+// Usa uma porta local como trava: o Windows a libera sozinho quando o bot fecha.
+func singleInstance() net.Listener {
+	l, err := net.Listen("tcp", "127.0.0.1:47811")
+	if err != nil {
+		log.Println("Já existe outra cópia do bot rodando neste computador (talvez escondida, iniciada com o Windows).")
+		log.Println("Nada a fazer: o bot já está funcionando. Para reiniciar, use parar.bat e depois iniciar-windows.bat.")
+		log.Println("Esta janela fecha em 15 segundos.")
+		time.Sleep(15 * time.Second)
+		os.Exit(0)
+	}
+	return l
+}
+
 func main() {
 	envFile := flag.String("config", "bot.env", "arquivo de configuração")
 	flag.Parse()
+	lock := singleInstance()
+	defer lock.Close()
 	loadEnvFile(*envFile)
 
 	token := os.Getenv("TELEGRAM_TOKEN")

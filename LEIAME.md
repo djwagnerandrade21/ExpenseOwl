@@ -118,6 +118,11 @@ para dar tempo de a rede e o OneDrive ficarem prontos).
 Como não há janelas, os registros (e erros) ficam em `logs\expenseowl.log` e
 `logs\telegrambot.log`. Se o bot não responder, olhe primeiro esses arquivos.
 
+**Não abra o `telegrambot.exe` direto** quando o início automático estiver ligado: o bot
+já está rodando escondido. Se você abrir, a nova janela avisa que já existe uma cópia e
+fecha sozinha (o Telegram não aceita duas cópias do mesmo bot ao mesmo tempo). Para
+reiniciar o bot, use `parar.bat` e depois `iniciar-windows.bat`.
+
 **E se o PC estiver desligado?** O Telegram guarda as mensagens enviadas ao bot por até
 24 horas. Quando o PC ligar, o bot recebe e responde todas elas, pedindo a confirmação
 normalmente. Mensagens com mais de 24 horas se perdem.
