@@ -25,6 +25,17 @@ type Message struct {
 	Caption   string      `json:"caption"`
 	Photo     []PhotoSize `json:"photo"`
 	Document  *Document   `json:"document"`
+	Voice     *Media      `json:"voice"`
+	Audio     *Media      `json:"audio"`
+}
+
+// Media representa mensagens de voz (voice) e arquivos de áudio (audio).
+type Media struct {
+	FileID   string `json:"file_id"`
+	Duration int    `json:"duration"`
+	MimeType string `json:"mime_type"`
+	FileName string `json:"file_name"`
+	FileSize int64  `json:"file_size"`
 }
 
 type PhotoSize struct {

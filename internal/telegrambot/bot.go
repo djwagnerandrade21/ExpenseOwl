@@ -17,6 +17,7 @@ type Settings struct {
 	AllowedIDs    map[int64]bool
 	Location      *time.Location
 	Reader        ReceiptReader // nil = leitura de fotos desligada
+	Transcriber   Transcriber   // nil = áudio desligado
 }
 
 type Bot struct {
@@ -47,6 +48,11 @@ func (b *Bot) Run() error {
 		log.Printf("Leitura de fotos ligada: %s", b.cfg.Reader.Name())
 	} else {
 		log.Printf("Leitura de fotos desligada (IA_PROVEDOR vazio)")
+	}
+	if b.cfg.Transcriber != nil && b.cfg.Reader != nil {
+		log.Printf("Áudio ligado: transcrição por %s", b.cfg.Transcriber.Name())
+	} else {
+		log.Printf("Áudio desligado (precisa de IA_PROVEDOR e OPENAI_API_KEY)")
 	}
 	if len(b.cfg.AllowedIDs) == 0 {
 		log.Printf("ATENÇÃO: TELEGRAM_ALLOWED_IDS está vazio. O bot vai só responder o seu ID; nada será gravado até você configurar.")
@@ -89,7 +95,8 @@ func (b *Bot) handle(u Update) {
 		return
 	}
 	isImage := len(m.Photo) > 0 || (m.Document != nil && strings.HasPrefix(m.Document.MimeType, "image/"))
-	if m.Text == "" && !isImage {
+	isAudio := m.Voice != nil || m.Audio != nil
+	if m.Text == "" && !isImage && !isAudio {
 		if m.Document != nil {
 			b.send(m.Chat.ID, "Por enquanto só leio imagens (foto ou print). PDF ainda não.", nil)
 		}
@@ -102,6 +109,10 @@ func (b *Bot) handle(u Update) {
 	}
 	if isImage {
 		b.handleImage(m)
+		return
+	}
+	if isAudio {
+		b.handleAudio(m)
 		return
 	}
 	text := strings.TrimSpace(m.Text)
@@ -128,6 +139,7 @@ Mande uma mensagem com descrição, valor e (se quiser) a categoria:
 • <code>farmácia 40 15/11</code>
 • <code>+3000 salário</code> ou <code>recebi 500 freela</code> (receita)
 
+Ou mande um <b>áudio</b> falando o gasto, ex.: "gastei trinta e cinco reais no almoço".
 Ou mande uma <b>foto ou print</b> do comprovante (cupom, Pix, cartão, fatura): a IA lê o valor, a data e o estabelecimento. Dá para escrever uma legenda com uma dica, ex.: "jantar com a família".
 
 Eu mostro o que entendi e só gravo depois que você tocar em <b>Salvar</b>.
@@ -211,8 +223,11 @@ func draftText(d *Draft) string {
 	if cat == "" {
 		cat = "(escolher)"
 	}
-	if d.Source == "foto" {
+	switch d.Source {
+	case "foto":
 		tipo += " (lido da foto)"
+	case "audio":
+		tipo += " (do áudio)"
 	}
 	data := d.Date.Format("02/01/2006")
 	if dias := daysBeforeToday(d.Date); dias != 0 {
@@ -496,8 +511,8 @@ func (b *Bot) latest(n int) string {
 }
 
 func tagsFor(d *Draft) []string {
-	if d.Source == "foto" {
-		return []string{"telegram", "foto"}
+	if d.Source == "foto" || d.Source == "audio" {
+		return []string{"telegram", d.Source}
 	}
 	return []string{"telegram"}
 }
@@ -555,4 +570,77 @@ func (b *Bot) handleImage(m *Message) {
 		return
 	}
 	b.send(chatID, draftText(&d)+"\n\nConfira e salve:", confirmKeyboard(id, &d))
+}
+
+const maxAudioSeconds = 120
+
+func (b *Bot) handleAudio(m *Message) {
+	chatID := m.Chat.ID
+	if b.cfg.Transcriber == nil || b.cfg.Reader == nil {
+		b.send(chatID, "O áudio está desligado. Ele precisa de IA_PROVEDOR e de OPENAI_API_KEY no bot.env (a transcrição usa a OpenAI). Depois reinicie o bot.", nil)
+		return
+	}
+	media := m.Voice
+	filename := "audio.ogg"
+	if media == nil {
+		media = m.Audio
+		if media.FileName != "" {
+			filename = media.FileName
+		} else if strings.Contains(media.MimeType, "mpeg") {
+			filename = "audio.mp3"
+		} else if strings.Contains(media.MimeType, "mp4") || strings.Contains(media.MimeType, "m4a") {
+			filename = "audio.m4a"
+		}
+	}
+	if media.Duration > maxAudioSeconds {
+		b.send(chatID, fmt.Sprintf("Áudio longo demais (%ds). Mande até %d segundos, um gasto por áudio.", media.Duration, maxAudioSeconds), nil)
+		return
+	}
+	if media.FileSize > 20<<20 {
+		b.send(chatID, "Áudio grande demais (limite de 20 MB do Telegram).", nil)
+		return
+	}
+	cfg, err := b.owl.Config()
+	if err != nil {
+		b.send(chatID, "⚠️ "+html.EscapeString(err.Error()), nil)
+		return
+	}
+	b.tg.SendChatAction(chatID, "typing")
+	audio, err := b.tg.DownloadFile(media.FileID)
+	if err != nil {
+		b.send(chatID, "⚠️ "+html.EscapeString(err.Error()), nil)
+		return
+	}
+	start := time.Now()
+	text, err := b.cfg.Transcriber.Transcribe(audio, filename)
+	if err != nil {
+		log.Printf("erro na transcrição: %v", err)
+		b.send(chatID, "⚠️ Não consegui transcrever o áudio: "+html.EscapeString(err.Error()), nil)
+		return
+	}
+	if text == "" {
+		b.send(chatID, "Não ouvi nada no áudio. Tente de novo, falando mais perto do microfone.", nil)
+		return
+	}
+	now := time.Now().In(b.cfg.Location)
+	r, err := b.cfg.Reader.Read(nil, "", cfg.Categories, text, now)
+	if err != nil {
+		log.Printf("erro ao interpretar o áudio: %v", err)
+		b.send(chatID, "🎤 Ouvi: <i>"+html.EscapeString(text)+"</i>\n\n⚠️ Não consegui interpretar: "+html.EscapeString(err.Error()), nil)
+		return
+	}
+	log.Printf("áudio de %ds transcrito e interpretado em %s", media.Duration, time.Since(start).Round(time.Millisecond))
+	ouvi := "🎤 Ouvi: <i>" + html.EscapeString(text) + "</i>\n\n"
+	d, err := ReceiptToDraft(r, cfg.Categories, now)
+	if err != nil {
+		b.send(chatID, ouvi+"🤔 "+err.Error()+".\nVocê também pode digitar, ex.: <code>almoço 35</code>.", nil)
+		return
+	}
+	d.Source = "audio"
+	id := b.newPending(&d)
+	if d.Category == "" {
+		b.send(chatID, ouvi+draftText(&d)+"\n\nEm qual categoria?", categoryKeyboard(id, cfg.Categories))
+		return
+	}
+	b.send(chatID, ouvi+draftText(&d)+"\n\nConfira e salve:", confirmKeyboard(id, &d))
 }

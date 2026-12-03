@@ -25,8 +25,9 @@ com lançamento de gastos por um bot de Telegram.
 | 1 | Fork + tradução PT-BR + reais | feito |
 | 2 | Bot de Telegram: texto livre, confirmação, `/resumo`, `/ultimos`, `/categorias` | feito |
 | 3 | Foto/print de comprovante lido por IA (Pix, cupom, fatura) | feito: OpenAI agora (`IA_PROVEDOR=openai`), Claude depois (`IA_PROVEDOR=claude`) |
-| 4 | Leitura do QR Code da NFC-e (Sefaz) para pegar valor/estabelecimento/itens | a fazer |
+| 4 | Leitura do QR Code da NFC-e (Sefaz) para pegar valor/estabelecimento/itens | adiado |
 | 5 | Iniciar junto com o Windows, sem janelas | feito |
+| 5b | Lançar gasto por mensagem de áudio (transcrição OpenAI + IA) | feito |
 | 6 | Melhorias de uso: desfazer último lançamento, editar pelo bot, lembrete diário | ideias |
 | 7 | Publicar na internet com autenticação | só se/quando quiser |
 
