@@ -6,3 +6,4 @@ main
 # bot de Telegram
 bot.env
 *.exe
+logs
