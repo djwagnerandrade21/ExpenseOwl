@@ -49,6 +49,9 @@ func TestClaudeReader(t *testing.T) {
 		if !strings.Contains(string(raw), `"media_type":"image/png"`) {
 			t.Errorf("imagem não enviada: %s", raw)
 		}
+		if !strings.Contains(string(raw), `"output_config":{"effort":"low","format":{"schema"`) || !strings.Contains(string(raw), `"type":"json_schema"`) {
+			t.Errorf("saída estruturada não pedida: %s", raw)
+		}
 		resp, _ := json.Marshal(map[string]any{"content": []any{map[string]any{"type": "text", "text": "```json\n" + leitura + "\n```"}}})
 		w.Write(resp)
 	}))
@@ -93,4 +96,25 @@ func TestReceiptToDraft(t *testing.T) {
 		t.Error("esperava erro sem valor")
 	}
 	_ = time.Now
+}
+
+func TestParseReceiptJSONTolerante(t *testing.T) {
+	casos := map[string]string{
+		"puro":            leitura,
+		"markdown":        "```json\n" + leitura + "\n```",
+		"texto em volta":  "Aqui está o resultado:\n" + leitura + "\nObs.: o total inclui taxa {serviço}.",
+		"vírgula decimal": strings.Replace(leitura, `187.9`, `187,90`, 1),
+	}
+	for nome, txt := range casos {
+		r, err := parseReceiptJSON(txt)
+		if err != nil || r.Valor != 187.9 || r.Categoria != "mercado" {
+			t.Errorf("%s: %+v %v", nome, r, err)
+		}
+	}
+	if _, err := parseReceiptJSON("   "); err == nil {
+		t.Error("vazio deveria falhar")
+	}
+	if _, err := parseReceiptJSON("não sei"); err == nil {
+		t.Error("texto sem JSON deveria falhar")
+	}
 }

@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"log"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -85,17 +87,72 @@ Responda somente com o JSON pedido.`, today.Format("2006-01-02"), strings.Join(c
 
 func parseReceiptJSON(text string) (ReceiptData, error) {
 	var r ReceiptData
+	orig := text
 	text = strings.TrimSpace(text)
-	// tolera ```json ... ``` e texto em volta
-	if i := strings.Index(text, "{"); i >= 0 {
-		if j := strings.LastIndex(text, "}"); j > i {
-			text = text[i : j+1]
+	if text == "" {
+		log.Printf("IA devolveu resposta vazia")
+		return r, fmt.Errorf("a IA devolveu uma resposta vazia. Tente de novo")
+	}
+	// 1) tenta o texto inteiro; 2) cada objeto {...} balanceado encontrado no texto
+	// (tolera ```json ... ```, texto antes/depois e chaves soltas na explicação)
+	candidates := append([]string{text}, jsonObjects(text)...)
+	for _, c := range candidates {
+		var tmp ReceiptData
+		if err := json.Unmarshal([]byte(c), &tmp); err == nil {
+			return tmp, nil
+		}
+		// conserta o erro mais comum: decimal com vírgula ("valor": 84,36)
+		fixed := brDecimal.ReplaceAllString(c, `$1$2.$3`)
+		if err := json.Unmarshal([]byte(fixed), &tmp); err == nil {
+			return tmp, nil
 		}
 	}
-	if err := json.Unmarshal([]byte(text), &r); err != nil {
-		return r, fmt.Errorf("a IA não devolveu um JSON válido")
+	raw := orig
+	if len(raw) > 1500 {
+		raw = raw[:1500] + "…"
 	}
-	return r, nil
+	log.Printf("IA não devolveu JSON válido. Resposta crua: %q", raw)
+	return r, fmt.Errorf("a IA não devolveu um JSON válido")
+}
+
+var brDecimal = regexp.MustCompile(`("valor"\s*:\s*)(\d+),(\d{1,2})\b`)
+
+// jsonObjects devolve os trechos {...} com chaves balanceadas (ignorando chaves dentro de strings).
+func jsonObjects(s string) []string {
+	var out []string
+	for start := 0; start < len(s); start++ {
+		if s[start] != '{' {
+			continue
+		}
+		depth, inStr, esc := 0, false, false
+		for i := start; i < len(s); i++ {
+			ch := s[i]
+			if inStr {
+				if esc {
+					esc = false
+				} else if ch == '\\' {
+					esc = true
+				} else if ch == '"' {
+					inStr = false
+				}
+				continue
+			}
+			switch ch {
+			case '"':
+				inStr = true
+			case '{':
+				depth++
+			case '}':
+				depth--
+			}
+			if depth == 0 {
+				out = append(out, s[start:i+1])
+				start = i
+				break
+			}
+		}
+	}
+	return out
 }
 
 var aiHTTP = &http.Client{Timeout: 90 * time.Second}
@@ -190,6 +247,7 @@ func (o *OpenAIReader) Read(img []byte, mime string, categories []string, hint s
 				Content string `json:"content"`
 				Refusal string `json:"refusal"`
 			} `json:"message"`
+			FinishReason string `json:"finish_reason"`
 		} `json:"choices"`
 	}
 	if err := json.Unmarshal(raw, &r); err != nil || len(r.Choices) == 0 {
@@ -197,6 +255,9 @@ func (o *OpenAIReader) Read(img []byte, mime string, categories []string, hint s
 	}
 	if r.Choices[0].Message.Refusal != "" {
 		return ReceiptData{}, fmt.Errorf("a OpenAI recusou: %s", r.Choices[0].Message.Refusal)
+	}
+	if r.Choices[0].FinishReason == "length" {
+		log.Printf("OpenAI cortou a resposta (limite de tokens)")
 	}
 	return parseReceiptJSON(r.Choices[0].Message.Content)
 }
@@ -226,10 +287,17 @@ func (c *ClaudeReader) Read(img []byte, mime string, categories []string, hint s
 	} else {
 		content = []any{map[string]any{"type": "text", "text": spokenPrompt(categories, hint, today) + "\nFormato (JSON Schema): " + string(schema)}}
 	}
+	// Haiku 5.5 e os modelos novos pensam por padrão, e o raciocínio conta no
+	// max_tokens: com 1024 a resposta podia ser cortada antes do JSON. Damos folga,
+	// pedimos esforço baixo e forçamos a saída no formato do schema.
 	payload := map[string]any{
 		"model":      c.Model,
-		"max_tokens": 1024,
+		"max_tokens": 8000,
 		"messages":   []any{map[string]any{"role": "user", "content": content}},
+		"output_config": map[string]any{
+			"effort": "low",
+			"format": map[string]any{"type": "json_schema", "schema": receiptSchema},
+		},
 	}
 	raw, status, err := postJSON(base+"/v1/messages", map[string]string{
 		"x-api-key":         c.Key,
@@ -242,13 +310,20 @@ func (c *ClaudeReader) Read(img []byte, mime string, categories []string, hint s
 		return ReceiptData{}, apiError("Claude", status, raw)
 	}
 	var r struct {
-		Content []struct {
+		StopReason string `json:"stop_reason"`
+		Content    []struct {
 			Type string `json:"type"`
 			Text string `json:"text"`
 		} `json:"content"`
 	}
 	if err := json.Unmarshal(raw, &r); err != nil {
 		return ReceiptData{}, fmt.Errorf("resposta inesperada do Claude")
+	}
+	switch r.StopReason {
+	case "refusal":
+		return ReceiptData{}, fmt.Errorf("o Claude se recusou a ler esta imagem")
+	case "max_tokens":
+		log.Printf("Claude cortou a resposta (max_tokens)")
 	}
 	var sb strings.Builder
 	for _, b := range r.Content {
